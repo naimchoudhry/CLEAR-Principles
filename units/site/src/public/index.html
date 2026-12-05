@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A short overview of CLEAR 1.3, the agent-era successor to SOLID: why it exists, its five principles, what happens to SOLID, and where to start. Links into the full reference.">
+<title>From SOLID to CLEAR</title>
+<style>
+/* Overview of CLEAR-Code-Principles.html. Same tokens as the reference, so the two read as one set.
+   Header, the shift, five principles, SOLID verdicts, the change flow, zones, tiers, getting started, reference map.
+   No external resources: fonts fall back to system fonts. */
+:root {
+  color-scheme: light;
+  --bg: #F4F6F9;
+  --surface: #FFFFFF;
+  --ink: #141A23;
+  --muted: #586273;
+  --line: #DBE0E8;
+  --accent: #2B49D3;
+  --accent-soft: #E6EBFC;
+  --code-bg: #EFF2F6;
+  --pass: #1D774A;
+  --fail: #B3291F;
+  --flag: #8A5800;
+  --flag-soft: #FBF0DA;
+  --f-display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --f-body: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C0F14; --surface: #131820; --ink: #E5E9EF; --muted: #97A1AF; --line: #242C37;
+    --accent: #8FA4FF; --accent-soft: #1A2241; --code-bg: #0F131A;
+    --pass: #5BC892; --fail: #FF8A7F; --flag: #E6B24A; --flag-soft: #2A2112;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0C0F14; --surface: #131820; --ink: #E5E9EF; --muted: #97A1AF; --line: #242C37;
+  --accent: #8FA4FF; --accent-soft: #1A2241; --code-bg: #0F131A;
+  --pass: #5BC892; --fail: #FF8A7F; --flag: #E6B24A; --flag-soft: #2A2112;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+.wrap {
+  max-width: 1040px; margin: 0 auto;
+  padding-block: 40px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 56px;
+}
+h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; line-height: 1.15; }
+h2 { font-size: 1.6rem; font-weight: 600; }
+h3 { font-size: 1.1rem; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--accent); }
+code { font-family: var(--f-mono); font-size: 0.86em; background: var(--code-bg); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.eyebrow { font-family: var(--f-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.section { display: flex; flex-direction: column; gap: 20px; }
+.intro { max-width: 68ch; color: var(--muted); }
+.more { font-size: 0.9rem; font-weight: 500; text-decoration: none; }
+.more:hover { text-decoration: underline; }
+.caption { font-size: 0.85rem; color: var(--muted); }
+
+/* Header */
+header { display: flex; flex-direction: column; gap: 20px; }
+.title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3em; font-family: var(--f-display); font-weight: 700; font-size: clamp(2.6rem, 9vw, 5rem); letter-spacing: -0.02em; line-height: 1; }
+.title .old { color: var(--ink); }
+.title .to { font-weight: 400; font-size: 0.5em; color: var(--muted); }
+.title .new { color: var(--accent); }
+/* The whole title shifts from ink to accent, SOLID to CLEAR. Separate colours where background-clip: text isn't supported. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .title {
+    align-self: flex-start;
+    background: linear-gradient(90deg, var(--ink) 20%, var(--accent) 80%);
+    -webkit-background-clip: text; background-clip: text;
+  }
+  .title span { color: transparent; -webkit-text-fill-color: transparent; }
+}
+.why { display: flex; flex-direction: column; gap: 12px; }
+.why .eyebrow { color: var(--accent); }
+.why > p { max-width: 68ch; }
+.why-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.why-item { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.why-item h2 { font-size: 1.05rem; font-weight: 600; }
+.why-item h2 .n { font-family: var(--f-mono); font-size: 0.72rem; font-weight: 500; color: var(--accent); margin-right: 8px; vertical-align: 0.12em; }
+.why-item p { font-size: 0.92rem; color: var(--muted); }
+.why-item .fix { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); color: var(--ink); }
+.why-item .fix b { font-family: var(--f-mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-right: 6px; }
+.why .more { align-self: flex-start; }
+.lede { max-width: 66ch; font-size: 1.08rem; }
+.cta { align-self: flex-start; display: inline-flex; gap: 8px; align-items: center; padding: 10px 16px; border-radius: 8px; background: var(--accent); color: var(--surface); font-weight: 600; text-decoration: none; }
+.cta:hover { filter: brightness(1.1); }
+
+/* The shift */
+.compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.panel .tag { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.panel.clear { border-color: var(--accent); }
+.panel.clear .tag { color: var(--accent); }
+.panel .q { font-family: var(--f-display); font-size: 1.15rem; font-weight: 600; }
+.panel ul { margin: 0; padding-left: 18px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; font-size: 0.93rem; }
+
+/* Principles */
+.principles { display: flex; flex-direction: column; gap: 12px; }
+.principle { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.letter { flex: none; width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-family: var(--f-display); font-weight: 700; font-size: 1.4rem; }
+.p-head { display: flex; gap: 14px; align-items: center; }
+.p-lead { color: var(--muted); font-size: 0.95rem; }
+.p-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.p-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.p-tag { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.p-col ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.92rem; }
+.p-col .more { margin-top: auto; padding-top: 6px; }
+.p-code { margin: 0 0 8px; font-family: var(--f-mono); font-size: 0.76rem; line-height: 1.55; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; white-space: pre; }
+.p-col ul.p-checks { list-style: none; padding-left: 0; color: var(--muted); font-size: 0.88rem; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 0.93rem; }
+th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+tr:last-child td { border-bottom: none; }
+td:first-child { font-weight: 500; white-space: nowrap; }
+.verdict { font-family: var(--f-mono); font-size: 0.78rem; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; white-space: nowrap; }
+.v-keep { color: var(--pass); }
+.v-drop { color: var(--fail); }
+.v-change { color: var(--flag); }
+
+/* Change flow */
+.flow { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; counter-reset: step; }
+.flow li { counter-increment: step; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; position: relative; }
+.flow li::before { content: counter(step); font-family: var(--f-mono); font-size: 0.75rem; color: var(--accent); }
+.flow li.gate { border-color: var(--flag); background: var(--flag-soft); }
+.flow li.gate::before { color: var(--flag); }
+.flow b { font-size: 0.95rem; }
+.flow span { font-size: 0.82rem; color: var(--muted); }
+.who { font-family: var(--f-mono); font-size: 0.64rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+/* Zones */
+.zones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.zone { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.zone .tag { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.zone p { color: var(--muted); font-size: 0.9rem; }
+.zone.process { grid-column: 1 / -1; border: 1.5px dashed var(--accent); background: var(--accent-soft); }
+
+/* Getting started and map */
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 12px; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 28px 1fr; gap: 10px; }
+.steps li::before { content: counter(s); font-family: var(--f-mono); font-size: 0.78rem; color: var(--accent); border: 1px solid var(--accent); border-radius: 50%; width: 24px; height: 24px; display: grid; place-items: center; }
+.steps b { display: block; font-weight: 600; }
+.steps p { color: var(--muted); font-size: 0.92rem; }
+.map { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.map a { display: flex; flex-direction: column; gap: 2px; height: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); text-decoration: none; }
+.map a:hover { border-color: var(--accent); }
+.map b { color: var(--accent); font-weight: 600; font-size: 0.95rem; }
+.map span { color: var(--muted); font-size: 0.85rem; }
+footer { border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 1000px) {
+  .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .p-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .why-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .compare, .zones, .two, .flow, .why-grid { grid-template-columns: minmax(0, 1fr); }
+}
+/* Diagrams: inline SVG coloured from the page tokens, so they follow the theme. */
+.diagram { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.diagram .canvas { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 16px; }
+.diagram svg { display: block; width: 100%; height: auto; font-family: var(--f-body); }
+.diagram figcaption { font-size: 0.85rem; color: var(--muted); max-width: 80ch; }
+.dg-box { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+.dg-box.a { fill: var(--accent-soft); stroke: var(--accent); }
+.dg-box.h { fill: var(--flag-soft); stroke: var(--flag); }
+.dg-box.ci { fill: var(--code-bg); stroke: var(--muted); }
+.dg-box.faint { fill: none; stroke: var(--line); stroke-dasharray: 4 3; }
+.dg-region { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.dg-region.a { stroke: var(--accent); }
+.dg-lane { fill: var(--bg); }
+.dg-t { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.dg-t.faint { fill: var(--muted); font-weight: 500; }
+.dg-s { fill: var(--muted); font-size: 11px; }
+.dg-m { fill: var(--muted); font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.06em; }
+.dg-m.a { fill: var(--accent); }
+.dg-l { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.dg-l.a { stroke: var(--accent); }
+.dg-l.d { stroke-dasharray: 5 4; }
+.dg-l.no { stroke: var(--fail); stroke-dasharray: 5 4; }
+.dg-head { fill: var(--muted); }
+.dg-head.a { fill: var(--accent); }
+.dg-x { stroke: var(--fail); stroke-width: 2.5; stroke-linecap: round; }
+.dg-no { fill: var(--fail); font-size: 11px; }
+.dg-key.h { fill: var(--flag-soft); stroke: var(--flag); }
+.dg-key.a { fill: var(--accent-soft); stroke: var(--accent); }
+.dg-key.ci { fill: var(--code-bg); stroke: var(--muted); }
+.dg-badge { fill: var(--accent); }
+.dg-badge-t { fill: var(--surface); font-size: 11px; font-weight: 700; }
+.dg-badge-t.big { font-size: 16px; }
+.dg-num { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; }
+.dg-num-t { fill: var(--muted); font-size: 10.5px; font-weight: 600; }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<header>
+  <p class="eyebrow">Overview · CLEAR 1.3 · Experimental draft</p>
+  <h1 class="title"><span class="old">SOLID</span><span class="to">to</span><span class="new">CLEAR</span></h1>
+  <div class="why">
+    <p class="eyebrow">Why CLEAR exists</p>
+    <p>Agent-written code has six problems that SOLID was never designed for, and CLEAR answers each one. The first three are about trusting a change. The last three are about living with the codebase afterwards.</p>
+    <div class="why-grid">
+      <div class="why-item">
+        <h2><span class="n" aria-hidden="true">1</span>Review without understanding</h2>
+        <p>Agents change code faster and in larger diffs than anyone can follow, so reviewers approve changes to a codebase that nobody on the team can fully reason about any more.</p>
+        <p class="fix"><b>CLEAR</b>People review the intent, not the implementation: the clauses, the tests and the audit report. They read code only where the risk calls for it.</p>
+      </div>
+      <div class="why-item">
+        <h2><span class="n" aria-hidden="true">2</span>Correctness nobody checked</h2>
+        <p>An agent that writes the code usually writes its tests too, then reports the work as done. The tests share the code's mistakes, so a green build proves little.</p>
+        <p class="fix"><b>CLEAR</b>A separate auditor, ideally a different model, writes the tests from the clauses alone, before the code exists. CI runs them and signs the report. No agent certifies its own work.</p>
+      </div>
+      <div class="why-item">
+        <h2><span class="n" aria-hidden="true">3</span>Behaviour nobody asked for</h2>
+        <p>Agents add things no one requested, such as a retry loop or a silent fallback. Each is a feature nobody approved, and it ships because nobody reads every line.</p>
+        <p class="fix"><b>CLEAR</b>Every behaviour in a change has to map back to a clause. Anything that doesn't is flagged, and a person decides whether to add a clause or remove it.</p>
+      </div>
+      <div class="why-item">
+        <h2><span class="n" aria-hidden="true">4</span>No audit trail</h2>
+        <p>The reason for a behaviour lives in a chat session that disappears. A commit shows that the code changed, not who decided it should, or who checked it.</p>
+        <p class="fix"><b>CLEAR</b>Every decision is a numbered clause with a dated delta and a named approval, and CI signs the report. Any behaviour traces from clause to test to code to approval.</p>
+      </div>
+      <div class="why-item">
+        <h2><span class="n" aria-hidden="true">5</span>Code nobody dares replace</h2>
+        <p>Agent code grows patch on patch until nobody understands it well enough to replace it. Nothing outside the code says what it must do, so a better model can't simply start again.</p>
+        <p class="fix"><b>CLEAR</b>Any unit can be deleted and rebuilt from its clauses, contract and evidence, with any agent tool or model. The code is disposable. The spec and its tests are what you keep.</p>
+      </div>
+      <div class="why-item">
+        <h2><span class="n" aria-hidden="true">6</span>Token debt</h2>
+        <p>Vibe coding, and even spec-driven development, make each change more expensive than the last. An agent has to load more of the codebase to change anything, so the tokens each change needs keep growing.</p>
+        <p class="fix"><b>CLEAR</b>Units stay small enough for one agent context, and a spec that CI has certified is trusted without re-reading the code. The cost of a change follows the size of the change.</p>
+      </div>
+    </div>
+    <a class="more" href="CLEAR-Code-Principles.html#measure-h">How to measure whether it works →</a>
+  </div>
+  <p class="lede">SOLID was designed for people writing code by hand. When agents write and change the code, nobody reads every line, so the question changes from "is this code well structured?" to "who decided what it must do, and who checked that it does?" CLEAR answers that. Every change starts as a change to numbered clauses that people approve. An independent auditor writes tests from those clauses alone. Git and CI record and enforce everything. The cost of a change follows the size of the business change, not the size of the codebase.</p>
+  <a class="cta" href="CLEAR-Code-Principles.html">Read the full reference <span aria-hidden="true">→</span></a>
+</header>
+
+<section class="section" aria-labelledby="shift-h">
+  <h2 id="shift-h">The shift</h2>
+  <div class="compare">
+    <div class="panel">
+      <span class="tag">SOLID · hand coding</span>
+      <p class="q">How should code be structured so that people can change it safely?</p>
+      <ul>
+        <li>People write, read and review every change.</li>
+        <li>The code and its diff are the record of intent.</li>
+        <li>Good structure depends on design judgement, with no check that it was applied well.</li>
+      </ul>
+    </div>
+    <div class="panel clear">
+      <span class="tag">CLEAR · agent-maintained</span>
+      <p class="q">How does every change stay safe when nobody reads the code?</p>
+      <ul>
+        <li>Agents write the code. People decide what it must do and accept the risk.</li>
+        <li>Numbered clauses and their deltas are the record of intent.</li>
+        <li>Every rule is a check that CI runs, and no agent certifies its own work.</li>
+      </ul>
+    </div>
+  </div>
+  <figure class="diagram">
+    <div class="canvas">
+    <svg viewBox="0 0 980 300" role="img" aria-label="Where people look. Under SOLID a developer writes the code and a reviewer reads the diff before merging. Under CLEAR people approve the clauses and read CI's report, the auditor writes tests from the clauses, the builder writes code until they pass, and the code itself stays collapsed." style="min-width: 700px">
+      <defs><marker id="os-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0L10 5L0 10z"/></marker><marker id="os-ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head a" d="M0 0L10 5L0 10z"/></marker></defs>
+      <text class="dg-m" x="10" y="30" text-anchor="start">SOLID</text>
+      <rect class="dg-box h" x="100" y="44" width="150" height="52" rx="8"/>
+      <text class="dg-t " x="175" y="67" text-anchor="middle">Developer</text>
+      <text class="dg-s" x="175" y="83" text-anchor="middle">writes</text>
+      <rect class="dg-box h" x="310" y="44" width="150" height="52" rx="8"/>
+      <text class="dg-t " x="385" y="67" text-anchor="middle">Code + diff</text>
+      <text class="dg-s" x="385" y="83" text-anchor="middle">the record</text>
+      <path class="dg-l " d="M250 70H306" marker-end="url(#os-h)"/>
+      <rect class="dg-box h" x="520" y="44" width="150" height="52" rx="8"/>
+      <text class="dg-t " x="595" y="67" text-anchor="middle">Code review</text>
+      <text class="dg-s" x="595" y="83" text-anchor="middle">reads the diff</text>
+      <path class="dg-l " d="M460 70H516" marker-end="url(#os-h)"/>
+      <rect class="dg-box ci" x="730" y="44" width="150" height="52" rx="8"/>
+      <text class="dg-t " x="805" y="74.5" text-anchor="middle">Merge</text>
+      <path class="dg-l " d="M670 70H726" marker-end="url(#os-h)"/>
+      <text class="dg-m a" x="10" y="150" text-anchor="start">CLEAR</text>
+      <rect class="dg-box h" x="100" y="164" width="124" height="52" rx="8"/>
+      <text class="dg-t " x="162" y="187" text-anchor="middle">Clauses</text>
+      <text class="dg-s" x="162" y="203" text-anchor="middle">people approve</text>
+      <rect class="dg-box a" x="284" y="164" width="124" height="52" rx="8"/>
+      <text class="dg-t " x="346" y="187" text-anchor="middle">Audit tests</text>
+      <text class="dg-s" x="346" y="203" text-anchor="middle">from clauses only</text>
+      <path class="dg-l " d="M224 190H280" marker-end="url(#os-h)"/>
+      <text class="dg-s" x="254" y="182" text-anchor="middle">auditor</text>
+      <rect class="dg-box a" x="468" y="164" width="124" height="52" rx="8"/>
+      <text class="dg-t " x="530" y="187" text-anchor="middle">Code</text>
+      <text class="dg-s" x="530" y="203" text-anchor="middle">collapsed</text>
+      <path class="dg-l " d="M408 190H464" marker-end="url(#os-h)"/>
+      <text class="dg-s" x="438" y="182" text-anchor="middle">builder</text>
+      <rect class="dg-box ci" x="652" y="164" width="124" height="52" rx="8"/>
+      <text class="dg-t " x="714" y="187" text-anchor="middle">Signed report</text>
+      <text class="dg-s" x="714" y="203" text-anchor="middle">CI checks</text>
+      <path class="dg-l " d="M592 190H648" marker-end="url(#os-h)"/>
+      <text class="dg-s" x="622" y="182" text-anchor="middle">CI checks</text>
+      <rect class="dg-box h" x="836" y="164" width="124" height="52" rx="8"/>
+      <text class="dg-t " x="898" y="187" text-anchor="middle">Gate 3</text>
+      <text class="dg-s" x="898" y="203" text-anchor="middle">people read</text>
+      <path class="dg-l " d="M776 190H832" marker-end="url(#os-h)"/>
+      <text class="dg-s" x="806" y="182" text-anchor="middle">read by</text>
+      <text class="dg-s" x="100" y="122" text-anchor="start">People spend their attention on code they didn't write.</text>
+      <text class="dg-s" x="100" y="242" text-anchor="start">People spend it on intent and evidence. Code is read in full at Tier 0, in targeted areas at Tier 1, and only where flagged at Tier 2.</text>
+      <rect class="dg-key h" x="100" y="273" width="12" height="12" rx="3" stroke-width="1.5"/>
+      <text class="dg-s" x="118" y="283" text-anchor="start">People</text>
+      <rect class="dg-key a" x="180" y="273" width="12" height="12" rx="3" stroke-width="1.5"/>
+      <text class="dg-s" x="198" y="283" text-anchor="start">Agent</text>
+      <rect class="dg-key ci" x="260" y="273" width="12" height="12" rx="3" stroke-width="1.5"/>
+      <text class="dg-s" x="278" y="283" text-anchor="start">CI</text>
+    </svg>
+    </div>
+    <figcaption>The same feature under each. CLEAR moves review from the code to the intent and the evidence, and CI checks that the two match.</figcaption>
+  </figure>
+</section>
+
+<section class="section" aria-labelledby="glance-h">
+  <h2 id="glance-h">CLEAR at a glance</h2>
+  <p class="intro">One change, from ticket to release, and where each of the five principles acts on it. The sections below take each part in turn.</p>
+  <figure class="diagram">
+    <div class="canvas">
+    <svg viewBox="0 0 1104 452" role="img" aria-label="One change from ticket to release, in nine steps, and where the five CLEAR principles act. The drafter writes the delta and clauses into the Source zone, and people approve them at Gate 1. The auditor writes tests into the Evidence zone from the clauses alone, and people check them at Gate 2. The builder writes the unit's code into the Derived zone, which no gate reads. The auditor and CI audit the change, and people read the report at Gate 3. CI merges and signs the report into the records branch, and the change is released. Ledgered change and Clause-anchored contracts act at step 1, Audited independently at steps 3 and 6, and Explicit local units and Regenerable at step 5. A failed audit sends the builder back, and every production defect starts a new delta." style="min-width: 900px">
+      <defs><marker id="dg-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0L10 5L0 10z"/></marker><marker id="dg-ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head a" d="M0 0L10 5L0 10z"/></marker></defs>
+      <text class="dg-m" x="20" y="14" text-anchor="start">ZONES · WHAT EACH STEP WRITES, AND WHAT PEOPLE READ</text>
+      <rect class="dg-region" x="20" y="24" width="224" height="60" rx="10"/>
+      <text class="dg-m" x="32" y="41" text-anchor="start">SOURCE</text>
+      <text class="dg-t" x="32" y="59" text-anchor="start">clauses · deltas · contract</text>
+      <text class="dg-s" x="32" y="75" text-anchor="start">what the system must do</text>
+      <rect class="dg-region" x="260" y="24" width="224" height="60" rx="10"/>
+      <text class="dg-m" x="272" y="41" text-anchor="start">EVIDENCE</text>
+      <text class="dg-t" x="272" y="59" text-anchor="start">audit tests · oracles</text>
+      <text class="dg-s" x="272" y="75" text-anchor="start">what proves it</text>
+      <rect class="dg-region" x="500" y="24" width="104" height="60" rx="10"/>
+      <text class="dg-m" x="512" y="41" text-anchor="start">DERIVED</text>
+      <text class="dg-t" x="512" y="59" text-anchor="start">unit code</text>
+      <text class="dg-s" x="512" y="75" text-anchor="start">what runs</text>
+      <rect class="dg-region" x="620" y="24" width="224" height="60" rx="10"/>
+      <text class="dg-m" x="632" y="41" text-anchor="start">EVIDENCE</text>
+      <text class="dg-t" x="632" y="59" text-anchor="start">findings · audit report</text>
+      <text class="dg-s" x="632" y="75" text-anchor="start">what the audit found</text>
+      <rect class="dg-region" x="860" y="24" width="224" height="60" rx="10"/>
+      <text class="dg-m" x="872" y="41" text-anchor="start">RECORDS</text>
+      <text class="dg-t" x="872" y="59" text-anchor="start">signed report · approvals</text>
+      <text class="dg-s" x="872" y="75" text-anchor="start">clear-records branch</text>
+      <path class="dg-l a" d="M72 130V88" marker-end="url(#dg-ha)"/>
+      <text class="dg-s" x="79" y="112" text-anchor="start">writes</text>
+      <path class="dg-l a" d="M312 130V88" marker-end="url(#dg-ha)"/>
+      <text class="dg-s" x="319" y="112" text-anchor="start">writes</text>
+      <path class="dg-l a" d="M552 130V88" marker-end="url(#dg-ha)"/>
+      <text class="dg-s" x="559" y="112" text-anchor="start">writes</text>
+      <path class="dg-l a" d="M672 130V88" marker-end="url(#dg-ha)"/>
+      <text class="dg-s" x="679" y="112" text-anchor="start">writes</text>
+      <path class="dg-l a" d="M912 130V88" marker-end="url(#dg-ha)"/>
+      <text class="dg-s" x="919" y="112" text-anchor="start">writes</text>
+      <path class="dg-l d" d="M192 84V126" marker-end="url(#dg-h)"/>
+      <text class="dg-s" x="199" y="112" text-anchor="start">reads</text>
+      <path class="dg-l d" d="M432 84V126" marker-end="url(#dg-h)"/>
+      <text class="dg-s" x="439" y="112" text-anchor="start">reads</text>
+      <path class="dg-l d" d="M792 84V126" marker-end="url(#dg-h)"/>
+      <text class="dg-s" x="799" y="112" text-anchor="start">reads</text>
+      <path class="dg-l d" d="M1032 84V126" marker-end="url(#dg-h)"/>
+      <text class="dg-s" x="1039" y="112" text-anchor="start">reads</text>
+      <rect class="dg-box a" x="20" y="130" width="104" height="60" rx="8"/>
+      <text class="dg-t" x="72" y="158" text-anchor="middle">Draft delta</text>
+      <text class="dg-s" x="72" y="174" text-anchor="middle">drafter</text>
+      <path class="dg-l " d="M124 160H137" marker-end="url(#dg-h)"/>
+      <rect class="dg-box h" x="140" y="130" width="104" height="60" rx="8"/>
+      <text class="dg-t" x="192" y="158" text-anchor="middle">Gate 1</text>
+      <text class="dg-s" x="192" y="174" text-anchor="middle">approve intent</text>
+      <path class="dg-l " d="M244 160H257" marker-end="url(#dg-h)"/>
+      <rect class="dg-box a" x="260" y="130" width="104" height="60" rx="8"/>
+      <text class="dg-t" x="312" y="158" text-anchor="middle">Write tests</text>
+      <text class="dg-s" x="312" y="174" text-anchor="middle">auditor</text>
+      <path class="dg-l " d="M364 160H377" marker-end="url(#dg-h)"/>
+      <rect class="dg-box h" x="380" y="130" width="104" height="60" rx="8"/>
+      <text class="dg-t" x="432" y="158" text-anchor="middle">Gate 2</text>
+      <text class="dg-s" x="432" y="174" text-anchor="middle">check the tests</text>
+      <path class="dg-l " d="M484 160H497" marker-end="url(#dg-h)"/>
+      <rect class="dg-box a" x="500" y="130" width="104" height="60" rx="8"/>
+      <text class="dg-t" x="552" y="158" text-anchor="middle">Build</text>
+      <text class="dg-s" x="552" y="174" text-anchor="middle">builder</text>
+      <path class="dg-l " d="M604 160H617" marker-end="url(#dg-h)"/>
+      <rect class="dg-box a" x="620" y="130" width="104" height="60" rx="8"/>
+      <text class="dg-t" x="672" y="158" text-anchor="middle">Audit</text>
+      <text class="dg-s" x="672" y="174" text-anchor="middle">auditor + CI</text>
+      <path class="dg-l " d="M724 160H737" marker-end="url(#dg-h)"/>
+      <rect class="dg-box h" x="740" y="130" width="104" height="60" rx="8"/>
+      <text class="dg-t" x="792" y="158" text-anchor="middle">Gate 3</text>
+      <text class="dg-s" x="792" y="174" text-anchor="middle">read the report</text>
+      <path class="dg-l " d="M844 160H857" marker-end="url(#dg-h)"/>
+      <rect class="dg-box ci" x="860" y="130" width="104" height="60" rx="8"/>
+      <text class="dg-t" x="912" y="158" text-anchor="middle">Merge</text>
+      <text class="dg-s" x="912" y="174" text-anchor="middle">CI signs</text>
+      <path class="dg-l " d="M964 160H977" marker-end="url(#dg-h)"/>
+      <rect class="dg-box h" x="980" y="130" width="104" height="60" rx="8"/>
+      <text class="dg-t" x="1032" y="158" text-anchor="middle">Release</text>
+      <text class="dg-s" x="1032" y="174" text-anchor="middle">by tier</text>
+      <circle class="dg-num" cx="30" cy="130" r="9"/>
+      <text class="dg-num-t" x="30" y="133.8" text-anchor="middle">1</text>
+      <circle class="dg-badge" cx="114" cy="130" r="9"/>
+      <text class="dg-badge-t" x="114" y="134" text-anchor="middle">C</text>
+      <circle class="dg-badge" cx="93" cy="130" r="9"/>
+      <text class="dg-badge-t" x="93" y="134" text-anchor="middle">L</text>
+      <circle class="dg-num" cx="150" cy="130" r="9"/>
+      <text class="dg-num-t" x="150" y="133.8" text-anchor="middle">2</text>
+      <circle class="dg-num" cx="270" cy="130" r="9"/>
+      <text class="dg-num-t" x="270" y="133.8" text-anchor="middle">3</text>
+      <circle class="dg-badge" cx="354" cy="130" r="9"/>
+      <text class="dg-badge-t" x="354" y="134" text-anchor="middle">A</text>
+      <circle class="dg-num" cx="390" cy="130" r="9"/>
+      <text class="dg-num-t" x="390" y="133.8" text-anchor="middle">4</text>
+      <circle class="dg-num" cx="510" cy="130" r="9"/>
+      <text class="dg-num-t" x="510" y="133.8" text-anchor="middle">5</text>
+      <circle class="dg-badge" cx="594" cy="130" r="9"/>
+      <text class="dg-badge-t" x="594" y="134" text-anchor="middle">R</text>
+      <circle class="dg-badge" cx="573" cy="130" r="9"/>
+      <text class="dg-badge-t" x="573" y="134" text-anchor="middle">E</text>
+      <circle class="dg-num" cx="630" cy="130" r="9"/>
+      <text class="dg-num-t" x="630" y="133.8" text-anchor="middle">6</text>
+      <circle class="dg-badge" cx="714" cy="130" r="9"/>
+      <text class="dg-badge-t" x="714" y="134" text-anchor="middle">A</text>
+      <circle class="dg-num" cx="750" cy="130" r="9"/>
+      <text class="dg-num-t" x="750" y="133.8" text-anchor="middle">7</text>
+      <circle class="dg-num" cx="870" cy="130" r="9"/>
+      <text class="dg-num-t" x="870" y="133.8" text-anchor="middle">8</text>
+      <circle class="dg-num" cx="990" cy="130" r="9"/>
+      <text class="dg-num-t" x="990" y="133.8" text-anchor="middle">9</text>
+      <path class="dg-l a d" d="M672 190V206H552V194" marker-end="url(#dg-ha)"/>
+      <text class="dg-s" x="612" y="220" text-anchor="middle">fails: build again</text>
+      <path class="dg-l d" d="M1032 190V240H72V194" marker-end="url(#dg-h)"/>
+      <text class="dg-s" x="552" y="256" text-anchor="middle">every production defect becomes a new delta</text>
+      <rect class="dg-box" x="20" y="280" width="200" height="132" rx="10"/>
+      <circle class="dg-badge" cx="46" cy="308" r="15"/>
+      <text class="dg-badge-t big" x="46" y="313.5" text-anchor="middle">C</text>
+      <text class="dg-t" x="70" y="304" text-anchor="start">Clause-anchored</text>
+      <text class="dg-t" x="70" y="320" text-anchor="start">contracts</text>
+      <text class="dg-s" x="34" y="346" text-anchor="start">Every behaviour exists because</text>
+      <text class="dg-s" x="34" y="362" text-anchor="start">a numbered clause asks for it.</text>
+      <text class="dg-s" x="34" y="378" text-anchor="start">Clause IDs never change.</text>
+      <text class="dg-m a" x="34" y="399" text-anchor="start">STEP 1 · THE CLAUSES</text>
+      <rect class="dg-box" x="236" y="280" width="200" height="132" rx="10"/>
+      <circle class="dg-badge" cx="262" cy="308" r="15"/>
+      <text class="dg-badge-t big" x="262" y="313.5" text-anchor="middle">L</text>
+      <text class="dg-t" x="286" y="304" text-anchor="start">Ledgered</text>
+      <text class="dg-t" x="286" y="320" text-anchor="start">change</text>
+      <text class="dg-s" x="250" y="346" text-anchor="start">Every change enters as a delta</text>
+      <text class="dg-s" x="250" y="362" text-anchor="start">to the clauses, before it</text>
+      <text class="dg-s" x="250" y="378" text-anchor="start">touches any code.</text>
+      <text class="dg-m a" x="250" y="399" text-anchor="start">STEP 1 · THE DELTA</text>
+      <rect class="dg-box" x="452" y="280" width="200" height="132" rx="10"/>
+      <circle class="dg-badge" cx="478" cy="308" r="15"/>
+      <text class="dg-badge-t big" x="478" y="313.5" text-anchor="middle">E</text>
+      <text class="dg-t" x="502" y="304" text-anchor="start">Explicit,</text>
+      <text class="dg-t" x="502" y="320" text-anchor="start">local units</text>
+      <text class="dg-s" x="466" y="346" text-anchor="start">All that is needed to change a</text>
+      <text class="dg-s" x="466" y="362" text-anchor="start">unit sits in one folder and</text>
+      <text class="dg-s" x="466" y="378" text-anchor="start">fits one agent context.</text>
+      <text class="dg-m a" x="466" y="399" text-anchor="start">STEP 5 · THE UNIT</text>
+      <rect class="dg-box" x="668" y="280" width="200" height="132" rx="10"/>
+      <circle class="dg-badge" cx="694" cy="308" r="15"/>
+      <text class="dg-badge-t big" x="694" y="313.5" text-anchor="middle">A</text>
+      <text class="dg-t" x="718" y="304" text-anchor="start">Audited</text>
+      <text class="dg-t" x="718" y="320" text-anchor="start">independently</text>
+      <text class="dg-s" x="682" y="346" text-anchor="start">Tests come from the clauses</text>
+      <text class="dg-s" x="682" y="362" text-anchor="start">alone, and every behaviour</text>
+      <text class="dg-s" x="682" y="378" text-anchor="start">maps back to a clause.</text>
+      <text class="dg-m a" x="682" y="399" text-anchor="start">STEPS 3 AND 6</text>
+      <rect class="dg-box" x="884" y="280" width="200" height="132" rx="10"/>
+      <circle class="dg-badge" cx="910" cy="308" r="15"/>
+      <text class="dg-badge-t big" x="910" y="313.5" text-anchor="middle">R</text>
+      <text class="dg-t" x="934" y="304" text-anchor="start">Regenerable,</text>
+      <text class="dg-t" x="934" y="320" text-anchor="start">not repaired</text>
+      <text class="dg-s" x="898" y="346" text-anchor="start">Any unit can be deleted and</text>
+      <text class="dg-s" x="898" y="362" text-anchor="start">rebuilt from its clauses,</text>
+      <text class="dg-s" x="898" y="378" text-anchor="start">contract and evidence.</text>
+      <text class="dg-m a" x="898" y="399" text-anchor="start">STEP 5 · THE BUILD</text>
+      <rect class="dg-key h" x="20" y="428" width="12" height="12" rx="3" stroke-width="1.5"/>
+      <text class="dg-s" x="38" y="438" text-anchor="start">People</text>
+      <rect class="dg-key a" x="98" y="428" width="12" height="12" rx="3" stroke-width="1.5"/>
+      <text class="dg-s" x="116" y="438" text-anchor="start">Agent</text>
+      <rect class="dg-key ci" x="176" y="428" width="12" height="12" rx="3" stroke-width="1.5"/>
+      <text class="dg-s" x="194" y="438" text-anchor="start">CI</text>
+      <circle class="dg-badge" cx="262" cy="434" r="9"/>
+      <text class="dg-badge-t" x="262" y="438" text-anchor="middle">C</text>
+      <text class="dg-s" x="278" y="438" text-anchor="start">the principle that governs a step</text>
+      <circle class="dg-num" cx="482" cy="434" r="9"/>
+      <text class="dg-num-t" x="482" y="437.8" text-anchor="middle">1</text>
+      <text class="dg-s" x="498" y="438" text-anchor="start">the order of the steps</text>
+    </svg>
+    </div>
+    <figcaption>Read it left to right. Each step writes into one zone, and the gates read only the clauses, the tests and the report. No gate reads the code, apart from the code review that Tier 0 and 1 keep. The letters mark the principle that governs a step, and the cards below the flow say what each principle requires.</figcaption>
+  </figure>
+</section>
+
+<section class="section" aria-labelledby="principles-h">
+  <h2 id="principles-h">Five principles</h2>
+  <p class="intro">The diagram shows where each principle acts. Here is what each one asks for in practice, what it looks like in the repository, and which CI check holds it in place.</p>
+  <div class="principles">
+    <article class="principle">
+      <div class="p-head"><span class="letter" aria-hidden="true">C</span><div><h3>Clause-anchored contracts</h3><p class="p-lead">Intent is written down once, in a form people can approve and tools can check.</p></div></div>
+      <div class="p-body">
+        <div class="p-col">
+          <span class="p-tag">In practice</span>
+          <ul>
+          <li>Each clause has its ID written in front of it, such as <code>[2.4]</code>, with a Must line and any Must not, Example and Decided lines.</li>
+          <li>An ID is never renumbered or reused. A removed clause leaves a one-line tombstone, so old references still resolve.</li>
+          <li>The contract holds the types, the interfaces and anything stored or sent. Consumers depend on the contract only.</li>
+          <li>Rules that span many units, such as what may be logged, live in policy specs.</li>
+          </ul>
+          <a class="more" href="CLEAR-Code-Principles.html#c-h">Clause-anchored contracts in full →</a>
+        </div>
+        <div class="p-col">
+          <span class="p-tag">Looks like · requirements.md</span>
+          <pre class="p-code">- [2.1] SUPERSEDED by 2.4 on 2026-11-27 (delta PAY-91)
+- [2.4] WHEN a payment is submitted after 17:30 UK time
+  (Europe/London), THE Payment_Service SHALL set the
+  execution date to the next working day.
+  - Must not: change the date of a payment submitted
+    at or before 17:30.
+  - Example: submitted 17:31 on Friday 27 November 2026,
+    executes on Monday 30 November.</pre>
+          <span class="p-tag">Checked by CI</span>
+          <ul class="p-checks">
+          <li><code>clear/ids</code> IDs are written out, and none is renumbered, reused or duplicated.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+    <article class="principle">
+      <div class="p-head"><span class="letter" aria-hidden="true">L</span><div><h3>Ledgered change</h3><p class="p-lead">The history of why the system behaves as it does, readable without the diff.</p></div></div>
+      <div class="p-body">
+        <div class="p-col">
+          <span class="p-tag">In practice</span>
+          <ul>
+          <li>There are five kinds of delta: Add, Supersede, Clarify, Retire and Move. Each is one file, named after its ticket.</li>
+          <li>A bug fix is an Add, and its regression test cites the new clause. A refactor has no delta, so it must pass the existing evidence unchanged.</li>
+          <li>CI records each approval as it is given and generates the ledger. Agents read the ledger instead of the diff.</li>
+          <li>A revert is a delta too, so the ledger shows the change and its undoing, and no clause ID comes back.</li>
+          </ul>
+          <a class="more" href="CLEAR-Code-Principles.html#l-h">Ledgered change in full →</a>
+        </div>
+        <div class="p-col">
+          <span class="p-tag">Looks like · deltas/PAY-91-supersede.md</span>
+          <pre class="p-code">kind: supersede
+clauses: { retire: ["2.1"], add: ["2.4"] }
+ticket: PAY-91
+tier: 1
+
+Why: the cut-off moves from 18:00 to 17:30 for the new
+overnight batch window.
+Expected radius: payments (contract change: cutOff).</pre>
+          <span class="p-tag">Checked by CI</span>
+          <ul class="p-checks">
+          <li><code>clear/deltas</code> Every changed clause has a delta.</li>
+          <li><code>clear/approvals</code> Everyone the tier needs has approved the intent.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+    <article class="principle">
+      <div class="p-head"><span class="letter" aria-hidden="true">E</span><div><h3>Explicit, local units</h3><p class="p-lead">A change loads one folder, not the codebase.</p></div></div>
+      <div class="p-body">
+        <div class="p-col">
+          <span class="p-tag">In practice</span>
+          <ul>
+          <li>One folder per business area holds the contract, the code and the tests. Organise by feature, not by layer.</li>
+          <li>If a unit's clauses, contract and evidence can't be loaded in one pass, split the unit.</li>
+          <li>Dependencies are passed in. No reflection-based dispatch, monkey-patching or global mutable state.</li>
+          <li>Inside a unit, duplication beats the wrong abstraction. Code is optimised only where a measured budget fails.</li>
+          </ul>
+          <a class="more" href="CLEAR-Code-Principles.html#e-h">Explicit, local units in full →</a>
+        </div>
+        <div class="p-col">
+          <span class="p-tag">Looks like · One unit</span>
+          <pre class="p-code">payments/
+├── contract/     types, interfaces, entry point
+├── src/          the one implementation
+└── tests/
+    ├── audit/    evidence, auditor only
+    └── unit/     builder tests, never evidence</pre>
+          <span class="p-tag">Checked by CI</span>
+          <ul class="p-checks">
+          <li><code>clear/radius</code> The change touches only the units it said it would.</li>
+          <li><code>clear/budgets</code> Performance budgets are met.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+    <article class="principle">
+      <div class="p-head"><span class="letter" aria-hidden="true">A</span><div><h3>Audited independently</h3><p class="p-lead">The tests can't share the code's mistakes, because they were written without it.</p></div></div>
+      <div class="p-body">
+        <div class="p-col">
+          <span class="p-tag">In practice</span>
+          <ul>
+          <li>The auditor writes the tests from the spec and contracts alone, before the code exists. The builder can run them but never edit them.</li>
+          <li>Use a different model for the auditor, ideally from another vendor.</li>
+          <li>A forward check confirms every clause has passing evidence. A backward check maps every behaviour in the diff to a clause, which catches scope creep.</li>
+          <li>CI runs the evidence and signs the report. A report written by an agent counts for nothing.</li>
+          </ul>
+          <a class="more" href="CLEAR-Code-Principles.html#a-h">Audited independently in full →</a>
+        </div>
+        <div class="p-col">
+          <span class="p-tag">Looks like · tests/audit/payment-cut-off</span>
+          <pre class="p-code">// clear-clause: payment-cut-off#2.4
+test "clause 2.4: after cut-off executes next working day"
+  service = PaymentService(calendar: bankCalendar,
+              clock: londonClock("2026-11-27 17:31"))
+  payment = service.submit(samplePayment)
+  expect payment.executionDate == date("2026-11-30")</pre>
+          <span class="p-tag">Checked by CI</span>
+          <ul class="p-checks">
+          <li><code>clear/roles</code> Each role wrote only the paths it may.</li>
+          <li><code>clear/evidence</code> The tests pass on a fresh seed.</li>
+          <li><code>clear/currency</code> CI's signed report matches what is being merged.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+    <article class="principle">
+      <div class="p-head"><span class="letter" aria-hidden="true">R</span><div><h3>Regenerable, not repaired</h3><p class="p-lead">Code is disposable. The clauses, the contract and the evidence are what last.</p></div></div>
+      <div class="p-body">
+        <div class="p-col">
+          <span class="p-tag">In practice</span>
+          <ul>
+          <li>A small Tier 2 or 3 file is regenerated rather than patched, which stops patch-on-patch drift. Larger files and Tier 0 and 1 code are patched.</li>
+          <li>Regeneration keeps the file path and the contract, so consumers don't change.</li>
+          <li>Stored state is never regenerated. Schemas and migrations belong to the contract.</li>
+          <li>Every commit is signed by its role, and a hook records the tool and model that made it.</li>
+          </ul>
+          <a class="more" href="CLEAR-Code-Principles.html#r-h">Regenerable, not repaired in full →</a>
+        </div>
+        <div class="p-col">
+          <span class="p-tag">Looks like · A builder's commit</span>
+          <pre class="p-code">Move the payment cut-off to 17:30
+
+Role: builder
+Tool: {agent tool and version}
+Model: {model name and pinned version}
+Clauses: 2.4
+Delta: PAY-91</pre>
+          <span class="p-tag">Checked by CI</span>
+          <ul class="p-checks">
+          <li><code>clear/provenance</code> Every commit names its role, tool and model, and each is approved.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="map-h">
+  <h2 id="map-h">What happens to SOLID</h2>
+  <p class="intro">CLEAR replaces SOLID as the organising principle, not rule for rule. Most of SOLID survives at the boundaries between units, where the contracts are.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Principle</th><th scope="col">Verdict</th><th scope="col">In short</th></tr></thead>
+      <tbody>
+        <tr><td>Single Responsibility</td><td><span class="verdict v-keep">Keep</span></td><td>Per unit, by business area rather than technical layer.</td></tr>
+        <tr><td>Open/Closed</td><td><span class="verdict v-change">Reframe</span></td><td>Contracts are closed and change only through an approved delta. Implementations are open to replacement.</td></tr>
+        <tr><td>Liskov Substitution</td><td><span class="verdict v-keep">Keep</span></td><td>The evidence defines what can replace an implementation.</td></tr>
+        <tr><td>Interface Segregation</td><td><span class="verdict v-change">Strengthen</span></td><td>A wide contract widens the blast radius of every change.</td></tr>
+        <tr><td>Dependency Inversion</td><td><span class="verdict v-keep">Keep</span></td><td>Consumers depend on contracts. The clock and calendar are passed in so tests control them.</td></tr>
+        <tr><td>DRY</td><td><span class="verdict v-change">Downgrade</span></td><td>Duplication inside a unit beats an abstraction that couples units.</td></tr>
+        <tr><td>Code review</td><td><span class="verdict v-drop">Replaced</span></td><td>People review the delta, the evidence and the audit report. Tier 0 and 1 keep a code review.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <a class="more" href="CLEAR-Code-Principles.html#map-h">The full SOLID mapping →</a>
+</section>
+
+<section class="section" aria-labelledby="loop-h">
+  <h2 id="loop-h">How a change flows</h2>
+  <p class="intro">The same loop runs for every feature, business change and bug fix. People appear at three gates and, for Tier 0 and 1, at release. Agents draft, test and build. CI checks, records and signs.</p>
+  <ol class="flow">
+    <li><span class="who">Drafter</span><b>Write the delta</b><span>Clause changes from the ticket, with Examples</span></li>
+    <li class="gate"><span class="who">People</span><b>Gate 1</b><span>Approve the intent</span></li>
+    <li><span class="who">Auditor</span><b>Write the evidence</b><span>Tests from the clauses alone, before the code</span></li>
+    <li class="gate"><span class="who">People</span><b>Gate 2</b><span>Check the tests would catch a broken clause</span></li>
+    <li><span class="who">Builder</span><b>Build</b><span>Until the evidence passes</span></li>
+    <li><span class="who">Auditor</span><b>Audit</b><span>CI runs the evidence. The change is mapped back to clauses</span></li>
+    <li class="gate"><span class="who">People</span><b>Gate 3</b><span>Review the verdict, flags and blast radius</span></li>
+    <li><span class="who">CI</span><b>Merge and record</b><span>Signed report and approval record</span></li>
+    <li class="gate"><span class="who">People</span><b>Release</b><span>Signed for Tier 0 and 1, by policy for the rest</span></li>
+  </ol>
+  <a class="more" href="CLEAR-Code-Principles.html#loop-h">A change, end to end →</a>
+</section>
+
+<section class="section" aria-labelledby="zones-h">
+  <h2 id="zones-h">Three zones and the process</h2>
+  <p class="intro">Every file belongs to one zone, and the zone decides who may write it.</p>
+  <div class="zones">
+    <div class="zone"><span class="tag">Source · people approve</span><h3>What it must do</h3><p>Clauses, deltas and contracts.</p></div>
+    <div class="zone"><span class="tag">Evidence · auditor and CI</span><h3>What proves it</h3><p>Audit tests, findings, signed reports and approval records.</p></div>
+    <div class="zone"><span class="tag">Derived · builder</span><h3>What runs</h3><p>The implementation. Disposable, and replaceable by anything that passes the evidence.</p></div>
+    <div class="zone process"><span class="tag">Process · protected</span><p>The rules, roles, required checks and CI workflows, changed only by their own approved delta.</p></div>
+  </div>
+  <figure class="diagram">
+    <div class="canvas">
+    <svg viewBox="0 0 900 396" role="img" aria-label="Who may do what in each zone. People approve the source, review evidence at Gate 2 and read the signed report. In its evidence phase the auditor reads the source and writes the tests without seeing the code. In its backward check a fresh auditor session reads the diff and writes findings. The builder reads the source, can run the evidence but not edit it, and writes the code. CI runs the evidence against the code and signs the report." style="min-width: 680px">
+      <defs><marker id="oz-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0L10 5L0 10z"/></marker><marker id="oz-ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head a" d="M0 0L10 5L0 10z"/></marker></defs>
+      <rect class="dg-box " x="170" y="16" width="160" height="52" rx="8"/>
+      <text class="dg-t " x="250" y="39" text-anchor="middle">Source</text>
+      <text class="dg-s" x="250" y="55" text-anchor="middle">clauses · contracts</text>
+      <rect class="dg-box " x="360" y="16" width="160" height="52" rx="8"/>
+      <text class="dg-t " x="440" y="39" text-anchor="middle">Evidence</text>
+      <text class="dg-s" x="440" y="55" text-anchor="middle">tests · findings</text>
+      <rect class="dg-box " x="550" y="16" width="160" height="52" rx="8"/>
+      <text class="dg-t " x="630" y="39" text-anchor="middle">Derived</text>
+      <text class="dg-s" x="630" y="55" text-anchor="middle">the code</text>
+      <rect class="dg-box ci" x="740" y="16" width="160" height="52" rx="8"/>
+      <text class="dg-t " x="820" y="39" text-anchor="middle">clear-records</text>
+      <text class="dg-s" x="820" y="55" text-anchor="middle">signed reports</text>
+      <path class="dg-l " d="M332 42H356" marker-end="url(#oz-h)"/>
+      <path class="dg-l " d="M522 42H546" marker-end="url(#oz-h)"/>
+      <path class="dg-l " d="M712 42H736" marker-end="url(#oz-h)"/>
+      <rect class="dg-lane" x="0" y="88" width="900" height="54" rx="6"/>
+      <rect class="dg-key h" x="12" y="103" width="10" height="24" rx="3" stroke-width="1.5"/>
+      <text class="dg-t" x="32" y="112" text-anchor="start">People</text>
+      <text class="dg-s" x="32" y="128" text-anchor="start">approve, own the risk</text>
+      <rect class="dg-box h" x="184" y="100" width="132" height="30" rx="15"/>
+      <text class="dg-t" x="250" y="119.5" text-anchor="middle">approve</text>
+      <rect class="dg-box " x="374" y="100" width="132" height="30" rx="15"/>
+      <text class="dg-s" x="440" y="119.5" text-anchor="middle">review, Gate 2</text>
+      <rect class="dg-box " x="564" y="100" width="132" height="30" rx="15"/>
+      <text class="dg-s" x="630" y="119.5" text-anchor="middle">review, Tier 0/1</text>
+      <rect class="dg-box " x="754" y="100" width="132" height="30" rx="15"/>
+      <text class="dg-s" x="820" y="119.5" text-anchor="middle">read</text>
+      <rect class="dg-lane" x="0" y="148" width="900" height="54" rx="6"/>
+      <rect class="dg-key a" x="12" y="163" width="10" height="24" rx="3" stroke-width="1.5"/>
+      <text class="dg-t" x="32" y="172" text-anchor="start">Auditor</text>
+      <text class="dg-s" x="32" y="188" text-anchor="start">evidence phase</text>
+      <rect class="dg-box " x="184" y="160" width="132" height="30" rx="15"/>
+      <text class="dg-s" x="250" y="179.5" text-anchor="middle">read</text>
+      <rect class="dg-box a" x="374" y="160" width="132" height="30" rx="15"/>
+      <text class="dg-t" x="440" y="179.5" text-anchor="middle">write tests</text>
+      <rect class="dg-box" x="564" y="160" width="132" height="30" rx="15" style="fill:none;stroke:var(--fail);stroke-dasharray:4 3"/>
+      <text class="dg-no" x="630" y="179.5" text-anchor="middle">✕ never sees</text>
+      <text class="dg-s" x="820" y="179" text-anchor="middle">–</text>
+      <rect class="dg-lane" x="0" y="208" width="900" height="54" rx="6"/>
+      <rect class="dg-key a" x="12" y="223" width="10" height="24" rx="3" stroke-width="1.5"/>
+      <text class="dg-t" x="32" y="232" text-anchor="start">Auditor</text>
+      <text class="dg-s" x="32" y="248" text-anchor="start">backward check</text>
+      <rect class="dg-box " x="184" y="220" width="132" height="30" rx="15"/>
+      <text class="dg-s" x="250" y="239.5" text-anchor="middle">read</text>
+      <rect class="dg-box a" x="374" y="220" width="132" height="30" rx="15"/>
+      <text class="dg-t" x="440" y="239.5" text-anchor="middle">write findings</text>
+      <rect class="dg-box " x="564" y="220" width="132" height="30" rx="15"/>
+      <text class="dg-s" x="630" y="239.5" text-anchor="middle">read the diff</text>
+      <text class="dg-s" x="820" y="239" text-anchor="middle">–</text>
+      <rect class="dg-lane" x="0" y="268" width="900" height="54" rx="6"/>
+      <rect class="dg-key a" x="12" y="283" width="10" height="24" rx="3" stroke-width="1.5"/>
+      <text class="dg-t" x="32" y="292" text-anchor="start">Builder</text>
+      <text class="dg-s" x="32" y="308" text-anchor="start">agent</text>
+      <rect class="dg-box " x="184" y="280" width="132" height="30" rx="15"/>
+      <text class="dg-s" x="250" y="299.5" text-anchor="middle">read</text>
+      <rect class="dg-box faint" x="374" y="280" width="132" height="30" rx="15"/>
+      <text class="dg-s" x="440" y="299.5" text-anchor="middle">run, can't edit</text>
+      <rect class="dg-box a" x="564" y="280" width="132" height="30" rx="15"/>
+      <text class="dg-t" x="630" y="299.5" text-anchor="middle">write</text>
+      <text class="dg-s" x="820" y="299" text-anchor="middle">–</text>
+      <rect class="dg-lane" x="0" y="328" width="900" height="54" rx="6"/>
+      <rect class="dg-key ci" x="12" y="343" width="10" height="24" rx="3" stroke-width="1.5"/>
+      <text class="dg-t" x="32" y="352" text-anchor="start">CI</text>
+      <text class="dg-s" x="32" y="368" text-anchor="start">required checks</text>
+      <rect class="dg-box " x="184" y="340" width="132" height="30" rx="15"/>
+      <text class="dg-s" x="250" y="359.5" text-anchor="middle">check</text>
+      <rect class="dg-box faint" x="374" y="340" width="132" height="30" rx="15"/>
+      <text class="dg-s" x="440" y="359.5" text-anchor="middle">run</text>
+      <rect class="dg-box faint" x="564" y="340" width="132" height="30" rx="15"/>
+      <text class="dg-s" x="630" y="359.5" text-anchor="middle">run against</text>
+      <rect class="dg-box ci" x="754" y="340" width="132" height="30" rx="15"/>
+      <text class="dg-t" x="820" y="359.5" text-anchor="middle">sign, write</text>
+    </svg>
+    </div>
+    <figcaption>The auditor writes its tests without access to the code, so they can't copy the code's mistakes. Only later does a fresh auditor session read the diff, to check for behaviour nobody asked for. The builder can run the evidence but never edit it.</figcaption>
+  </figure>
+  <a class="more" href="CLEAR-Code-Principles.html#zones-h">Zones in full →</a>
+</section>
+
+<section class="section" aria-labelledby="tiers-h">
+  <h2 id="tiers-h">Rigour follows risk</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Tier</th><th scope="col">For</th><th scope="col">Human attention</th></tr></thead>
+      <tbody>
+        <tr><td>Tier 0 · Safety-critical</td><td>Dosing, alarms, flight, vehicle and industrial control</td><td>Four approvals, approved design, full code review</td></tr>
+        <tr><td>Tier 1 · Critical</td><td>Money movement, authentication, cryptography, personal data</td><td>Three approvals before any code, every new test reviewed, targeted code review</td></tr>
+        <tr><td>Tier 2 · Business logic</td><td>Pricing, eligibility, validation, integrations</td><td>Two approvals, a sample of tests reviewed</td></tr>
+        <tr><td>Tier 3 · Presentation</td><td>Copy, layout, styling</td><td>One approval and a passing report</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <a class="more" href="CLEAR-Code-Principles.html#tiers-h">Risk tiers →</a>
+</section>
+
+<section class="section" aria-labelledby="start-h">
+  <h2 id="start-h">Getting started</h2>
+  <div class="two">
+    <div class="section">
+      <h3>From an existing SOLID codebase</h3>
+      <ol class="steps">
+        <li><div><b>Set up the process first</b><p>Role identities, branch protection and the records branch, with every check only reporting.</p></div></li>
+        <li><div><b>Adopt the riskiest and busiest areas</b><p>Tier 0 and 1 code, and the units that change most often.</p></div></li>
+        <li><div><b>Adopt everything else when it next changes</b><p>No big-bang retrofit: audits cost time and tokens.</p></div></li>
+      </ol>
+      <a class="more" href="CLEAR-Code-Principles.html#adopt-h">Adoption and migration paths →</a>
+    </div>
+    <div class="section">
+      <h3>Learning it</h3>
+      <p class="intro">SOLID is quick to learn and slow to master. CLEAR is slower to learn, but CI enforces the mechanics, so mistakes show up at once. Nobody needs all of it: product owners, spec owners, reviewers, developers, process owners and compliance each have their own path.</p>
+      <a class="more" href="CLEAR-Code-Principles.html#learn-h">Learning CLEAR by role →</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="ref-h">
+  <h2 id="ref-h">In the full reference</h2>
+  <ul class="map">
+    <li><a href="CLEAR-Code-Principles.html#vcs-h"><b>Version control and PRs</b><span>Branches, merges, records and ticket trackers</span></a></li>
+    <li><a href="CLEAR-Code-Principles.html#ids-h"><b>Clause IDs</b><span>Delta kinds, clause states and tombstones</span></a></li>
+    <li><a href="CLEAR-Code-Principles.html#tests-h"><b>Tests that prove intent</b><span>Evidence, oracles, coverage, and tests the runner can't run</span></a></li>
+    <li><a href="CLEAR-Code-Principles.html#opt-h"><b>Optimisation</b><span>Performance budgets as clauses</span></a></li>
+    <li><a href="CLEAR-Code-Principles.html#audit-h"><b>The audit</b><span>Forward and backward checks, and the report</span></a></li>
+    <li><a href="CLEAR-Code-Principles.html#trust-h"><b>Trust and staleness</b><span>Fingerprints and when a spec can be trusted</span></a></li>
+    <li><a href="CLEAR-Code-Principles.html#gates-h"><b>The human chain</b><span>Gates, small teams, what to measure and a first trial</span></a></li>
+    <li><a href="CLEAR-Code-Principles.html#assure-h"><b>Regulated systems</b><span>Standards mapping and assurance</span></a></li>
+    <li><a href="CLEAR-Code-Principles.html#roles-h"><b>Roles and models</b><span>Drafter, auditor and builder, and approved models</span></a></li>
+    <li><a href="CLEAR-Code-Principles.html#tools-h"><b>Any agent tool</b><span>The <code>clear</code> command and required checks</span></a></li>
+    <li><a href="CLEAR-Code-Principles.html#structure-h"><b>Project structure</b><span>Where every file lives</span></a></li>
+    <li><a href="CLEAR-Code-Principles.html#limits-h"><b>Limits</b><span>What CLEAR can't catch</span></a></li>
+  </ul>
+</section>
+
+<footer>
+  <p class="caption">CLEAR 1.3 · experimental draft · 2 December 2026. An overview of <a href="CLEAR-Code-Principles.html">CLEAR Code Principles</a>, which is the authoritative version.</p>
+</footer>
+
+</main>
+</body>
+</html>
