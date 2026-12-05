@@ -71,6 +71,15 @@ Subjects: THE Site (the files in the published folder), THE Sync (the sync comma
   - Must not: have an element with a `src`, `srcset`, `poster` or `data` attribute; a `link` element; a `base`,
     `iframe`, `object` or `embed` element; `@import` in a style; or `url(…)` in a style or attribute with
     anything but a fragment of the same page.
+  - Must not: have a script that asks the network for anything when it runs: a request, a connection, a beacon, an
+    imported module or an image it creates. In a script's text that means none of `fetch(`, `XMLHttpRequest`,
+    `WebSocket`, `EventSource`, `sendBeacon`, `import(`, `importScripts`, `new Image` and `.src =`, and no
+    `import` statement.
+  - Example: a script holding `fetch("https://example.com/x")` or `new Image().src = "a.png"` is a failure. A
+    script that only reads and changes the page it is in, as the reference's does to pin its contents bar, is not.
+  - Decided: 2026-12-05 (SITE-2). The rule is about what a script does; the list is how the evidence checks it
+    without a browser. The list is checked as text, so a mention in a comment fails too, which keeps the check
+    simple.
   - Example: `fill="url(#dg-h)"` in an inline SVG is allowed, since it names an element of the same page.
   - Example: `<script src="app.js"></script>`, `<img src="a.png">`, `<link rel="stylesheet" href="s.css">` and
     `background: url(https://example.com/a.png)` are each a failure.
