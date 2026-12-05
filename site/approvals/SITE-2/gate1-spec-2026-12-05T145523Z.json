@@ -1,0 +1,13 @@
+{
+  "ticket": "SITE-2",
+  "spec": "site",
+  "tier": 3,
+  "gate": 1,
+  "role": "spec",
+  "by": "Naim Choudhry",
+  "at": "2026-12-05T14:55:23Z",
+  "intent": "8cd443904d7d-6f9c20c4ceda",
+  "evidence": "89bfb15d8394",
+  "head": "0a61b9820d1cdf0a142248b77587729a96b4cdae",
+  "note": ""
+}
