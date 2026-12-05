@@ -39,6 +39,8 @@ class _Parser(HTMLParser):
                 self.doc.title = ""
             if tag == "style":
                 self.doc.style_texts.append("")
+            if tag == "script":
+                self.doc.script_texts.append("")
 
     def handle_endtag(self, tag):
         if tag == "head":
@@ -51,6 +53,8 @@ class _Parser(HTMLParser):
     def handle_data(self, data):
         if self.collect == "title" and self.doc.title is not None and not self.doc.title_done:
             self.doc.title += data
+        elif self.collect == "script":
+            self.doc.script_texts[-1] += data
         elif self.collect == "style":
             self.doc.style_texts[-1] += data
 
@@ -62,6 +66,7 @@ class Doc(object):
         self.title = None
         self.title_done = False
         self.style_texts = []
+        self.script_texts = []
         parser = _Parser(self)
         parser.feed(raw)
         parser.close()
@@ -220,3 +225,24 @@ def missing_url_fragments(doc):
     ids = set(doc.ids())
     texts = list(doc.style_texts) + [v for _, attrs, _h in doc.elements for n, v in attrs]
     return sorted(set(a[1:] for t in texts for a in css_urls(t) if a.startswith("#") and a[1:] not in ids))
+
+
+# ---- 3.1, scripts: the list of names is checked as text, comments included
+SCRIPT_NAMES = ("fetch(", "XMLHttpRequest", "WebSocket", "EventSource", "sendBeacon", "import(", "importScripts",
+                "new Image")
+_SRC_ASSIGN = re.compile(r"\.src\s*=(?!=)")
+_IMPORT_STATEMENT = re.compile(r"\bimport(?:\s+[\w$*{\"']|\s*[{*\"'])")
+
+
+def script_problems(doc):
+    """Every listed name or import statement in the text of the page's scripts (clause 3.1)."""
+    probs = []
+    for text in doc.script_texts:
+        for name in SCRIPT_NAMES:
+            if name in text:
+                probs.append("script mentions %s" % name)
+        if _SRC_ASSIGN.search(text):
+            probs.append("script has .src =")
+        if _IMPORT_STATEMENT.search(text):
+            probs.append("script has an import statement")
+    return probs

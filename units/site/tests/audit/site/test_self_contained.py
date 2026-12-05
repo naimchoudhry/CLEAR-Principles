@@ -3,7 +3,7 @@ import random
 import unittest
 
 from fixtures import env, gen
-from fixtures.pagecheck import (BAD_ATTRS, BAD_TAGS, LEGACY_ATTRS, LEGACY_TAGS, PAGES, Doc, css_urls, external_problems, load_docs,
+from fixtures.pagecheck import (BAD_ATTRS, BAD_TAGS, LEGACY_ATTRS, LEGACY_TAGS, PAGES, Doc, css_urls, external_problems, load_docs, script_problems,
                                 missing_url_fragments)
 
 
@@ -125,6 +125,61 @@ class SelfContained(unittest.TestCase):
             html = "<html><body>%s</body></html>" % "".join(parts)
             self.assertEqual(bool(_check(html)), nbad > 0, "clause 3.1: seed %d case %d: expected flagged=%r, got %r for %r"
                              % (seed, i, nbad > 0, bool(_check(html)), html))
+
+
+class Scripts(unittest.TestCase):
+    # clear-clause: site#3.1
+    def test_scripts_ask_the_network_for_nothing(self):
+        """site#3.1: no script's text holds fetch(, XMLHttpRequest, WebSocket, EventSource, sendBeacon, import(, importScripts, new Image, .src = or an import statement"""
+        probs = dict((n, script_problems(d)) for n, d in load_docs("3.1").items())
+        self.assertEqual(probs, dict((n, []) for n in PAGES), "clause 3.1: expected no script that asks the network, got %r" % probs)
+
+    # clear-clause: site#3.1
+    def test_example_fetch_and_new_image_are_failures_and_a_reading_script_is_not(self):
+        """site#3.1: a script with fetch("https://example.com/x") or new Image().src = "a.png" is a failure, one that only changes its page is not"""
+        a = script_problems(Doc('<script>fetch("https://example.com/x")</script>'))
+        b = script_problems(Doc('<script>new Image().src = "a.png"</script>'))
+        c = script_problems(Doc('<script>var bar = document.getElementById("contents"); bar.className = "pinned"; '
+                                'window.addEventListener("scroll", function () { bar.style.top = window.scrollY + "px"; });</script>'))
+        self.assertTrue(a, "clause 3.1: expected a script with fetch(...) to be flagged, got no problem")
+        self.assertTrue(b, "clause 3.1: expected a script with new Image().src to be flagged, got no problem")
+        self.assertEqual(c, [], "clause 3.1: expected a script that only changes its page to pass, got %r" % c)
+
+    # clear-clause: site#3.1
+    def test_script_checker_flags_each_listed_form_and_passes_the_rest(self):
+        """site#3.1: the script checker flags each listed name, an import statement and a mention in a comment, and passes ordinary code"""
+        flagged = ['fetch("a")', 'var x = new XMLHttpRequest()', 'new WebSocket("wss://x")', 'new EventSource("/e")',
+                   'navigator.sendBeacon("/b")', 'import("./m.js")', 'importScripts("w.js")', 'new Image()',
+                   'img.src = "a.png"', 'img.src="a.png"', 'import x from "./m.js"', 'import {a} from "./m.js"',
+                   'import * as m from "./m.js"', 'import "./m.js"', 'import"./m.js"', '// we never fetch( anything',
+                   '/* new Image */', 'a;\nimport b from "x"']
+        passed = ['var a = 1;', 'x.className = "a"', 'if (a.src == b) {}', 'var important = 1; important++',
+                  'el.textContent = "imports are fine"', 'var s = document.querySelector("a").getAttribute("href");',
+                  'document.title = "x"', 'var imageCount = 3; var Images = []', 'refetch = 2']
+        miss = [t for t in flagged if not script_problems(Doc("<script>%s</script>" % t))]
+        extra = [t for t in passed if script_problems(Doc("<script>%s</script>" % t))]
+        self.assertEqual((miss, extra), ([], []), "clause 3.1: expected every listed form flagged and ordinary code passed, got misses %r and false flags %r" % (miss, extra))
+
+    # clear-clause: site#3.1
+    def test_script_checker_property_over_generated_pages(self):
+        """site#3.1: over 200 generated pages the script checker flags exactly the pages with a listed form"""
+        seed = env.seed()
+        rng = random.Random(seed)
+        fine = ['var n = %d;', 'document.title = "t%d";', 'el.className = "c%d";', 'window.scrollTo(0, %d);',
+                'var important%d = 1;', 'x.textContent = "n%d";', 'if (a.src == %d) {}']
+        listed = ['fetch("/a%d")', 'new XMLHttpRequest(%d)', 'new WebSocket("ws://h/%d")', 'new EventSource("/e%d")',
+                  'navigator.sendBeacon("/b%d")', 'import("./m%d.js")', 'importScripts("w%d.js")', 'new Image(%d)',
+                  'i.src = "a%d.png"', 'import m%d from "./m.js"', 'import {a%d} from "./m.js"', '// fetch( %d',
+                  '/* new Image %d */']
+        for i in range(200):
+            parts = [rng.choice(fine).replace("%d", str(rng.randrange(99))) for _ in range(rng.randrange(0, 4))]
+            nbad = rng.choice([0, 0, 1, 2])
+            parts += [rng.choice(listed).replace("%d", str(rng.randrange(99))) for _ in range(nbad)]
+            rng.shuffle(parts)
+            scripts = "".join("<script>%s</script>" % p for p in parts) if rng.random() < 0.5 else "<script>%s</script>" % "\n".join(parts)
+            doc = Doc("<html><body>%s<p>fetch( in text</p></body></html>" % scripts)
+            self.assertEqual(bool(script_problems(doc)), nbad > 0, "clause 3.1: seed %d case %d: expected flagged=%r, got %r for %r"
+                             % (seed, i, nbad > 0, bool(script_problems(doc)), scripts))
 
 
 if __name__ == "__main__":
