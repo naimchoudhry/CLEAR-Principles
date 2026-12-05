@@ -17,11 +17,8 @@ Both are single files with no outside resources, so either can be saved or opene
 The published folder is `units/site/src/public/`. GitHub Actions deploys that folder, and nothing else, to GitHub
 Pages at `https://naimchoudhry.github.io/CLEAR-Principles/`.
 
-The repository is private for now, and GitHub Pages can't serve a private repository on this plan. To go live:
-
-1. Make the repository public (Settings → General → Change visibility).
-2. Turn Pages on with GitHub Actions as the source (Settings → Pages → Source → GitHub Actions).
-3. Run the "Audit and publish" workflow (Actions → Audit and publish → Run workflow), or push to `main`.
+The site went live on 5 December 2026. Every push to `main` runs the evidence first, and deploys only when it
+passes ("Audit and publish" under Actions).
 
 ## Updating the pages
 
