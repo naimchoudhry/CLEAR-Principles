@@ -610,13 +610,20 @@ def check_ids(base):
         if not old:
             continue
         before, _ = clauses_in(old)
+        # A changed clause is fine when a delta that is new since the base clarifies or supersedes it.
+        covered = set()
+        for d in sorted((s["folder"] / "deltas").glob("*.md")):
+            if subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", f"{base}:{d.relative_to(ROOT).as_posix()}"],
+                              capture_output=True).returncode:  # not in the base: new in this change
+                kinds = delta_clauses(d.read_text())
+                covered |= set(kinds.get("clarify", [])) | set(kinds.get("supersede", []))
         for cid, c in before.items():
             now_ = s["clauses"].get(cid)
             if not now_:
                 problems.append(f"{name}: clause {cid} was removed; leave a tombstone")
             elif c["tombstone"] and not now_["tombstone"]:
                 problems.append(f"{name}: clause {cid} was a tombstone and has been reused")
-            elif not c["tombstone"] and not now_["tombstone"] and c["text"] != now_["text"]:
+            elif not c["tombstone"] and not now_["tombstone"] and c["text"] != now_["text"] and cid not in covered:
                 problems.append(f"{name}: clause {cid} changed (needs a clarify or supersede delta)")
     return problems
 
