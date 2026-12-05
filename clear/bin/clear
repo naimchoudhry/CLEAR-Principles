@@ -365,9 +365,28 @@ class Lines(unittest.TestResult):
         print(f'Test "{name}" {self.state} after {time.time() - self.began:.3f} seconds', flush=True)
         super().stopTest(test)
 
-start = sys.argv[1]
+# Each test file is loaded by its path under a neutral module name, never as part of a package named after its
+# folder: a spec may share its name with a library module (`site` does), and Python 3.11 and later can't import
+# a folder under such a name. The audit folder is on the path, so helpers import as fixtures.<m> and oracles.<m>.
+import importlib.util, os
+start = os.path.abspath(sys.argv[1])
 sys.dont_write_bytecode = True
-suite = unittest.defaultTestLoader.discover(start, pattern="test_*.py", top_level_dir=start)
+sys.path.insert(0, start)
+suite = unittest.TestSuite()
+for folder, folders, files in os.walk(start):
+    folders.sort()
+    for name in sorted(f for f in files if f.startswith("test_") and f.endswith(".py")):
+        path = os.path.join(folder, name)
+        module = "clear_audit_" + "".join(c if c.isalnum() else "_" for c in os.path.relpath(path, start)[:-3])
+        try:
+            spec = importlib.util.spec_from_file_location(module, path)
+            loaded = importlib.util.module_from_spec(spec)
+            sys.modules[module] = loaded
+            spec.loader.exec_module(loaded)
+            suite.addTests(unittest.defaultTestLoader.loadTestsFromModule(loaded))
+        except Exception:
+            print(f"error: {os.path.relpath(path, start)} could not be loaded", flush=True)
+            traceback.print_exc(file=sys.stdout)
 result = Lines()
 result.state = None
 suite.run(result)
@@ -642,7 +661,7 @@ def cmd_evidence(a):
             counts = {k: sum(1 for r in rows if r[1] == k) for k in ("PASS", "FAIL", "NOT RUN", "BACKLOG")}
             print(f"{spec:22} T{s['tier']}  pass {counts['PASS']:3}  fail {counts['FAIL']:3}  not run "
                   f"{counts['NOT RUN']:3}  backlog {counts['BACKLOG']:3}  {v}")
-    if not run[2]:
+    if not run[2] or build_errors(run[3]):
         print("\nThe evidence did not run:\n" + build_errors(run[3]))
     return 1 if failed else 0
 

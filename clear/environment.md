@@ -9,9 +9,14 @@ of a clause. A person changes this file through a process delta. Each fact says 
   (`sw_vers`, `python3 --version`, `git --version`.)
 - GitHub Actions runs the same evidence on `ubuntu-latest`, with a newer Python 3. Evidence and code must run on
   Python 3.9 and later, with the standard library only.
-- Run the evidence with `clear/bin/clear evidence site`. It runs each unit's `tests/audit/` folder with `unittest`
-  discovery (`test_*.py`, with that folder as the top-level directory), in its own process, with the repository
-  root as the working directory.
+- Run the evidence with `clear/bin/clear evidence site`. It runs each unit's `tests/audit/` folder in its own
+  process, with the repository root as the working directory. It loads every `test_*.py` under that folder by its
+  path, under a neutral module name, and puts the folder on the import path, so helpers import as
+  `fixtures.<module>` and `oracles.<module>`. A test file can't import another test file.
+- A spec's evidence folder is never imported as a package. It can't be: the spec `site` shares its name with a
+  standard-library module, and from Python 3.11 that module is built into the interpreter and found before any
+  folder. (Seen in the first CI run, on 2026-12-05: every test "did not run" on `ubuntu-latest`, and all passed
+  on Python 3.9.6.)
 - The runner sets `CLEAR_ROOT` (the repository's root, an absolute path), `CLEAR_SEED` (an unsigned integer, new
   on each run) and `CLEAR_PROVIDES` (a comma-separated list of what the runner provides; empty or `network`).
 - A test's name is the first line of its method's docstring. The runner reports each test by that name.

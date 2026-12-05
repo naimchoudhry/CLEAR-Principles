@@ -34,10 +34,10 @@ would enshrine either reading.
 | Errors and missing input | A test for each way the input can be wrong. |
 | Input from outside (pages, folders, arguments) | A small fuzz test: generated input never crashes and never breaks a clause. |
 
-- Use Python `unittest` and the standard library only (Python 3.9 and later). Name files `test_*.py`. A test
-  module is discovered with `units/<unit>/tests/audit/` as the top-level directory, so import helpers as
-  `fixtures.<module>` or `oracles.<module>`, and give `fixtures/`, `oracles/` and the spec's folder an
-  `__init__.py`.
+- Use Python `unittest` and the standard library only (Python 3.9 and later). Name files `test_*.py`. Each test
+  file is loaded by its path, with `units/<unit>/tests/audit/` on the import path, so import helpers as
+  `fixtures.<module>` or `oracles.<module>` and give `fixtures/` and `oracles/` an `__init__.py`. Never import
+  one test file from another, and never import the spec's folder as a package: its name may belong to a library.
 - Each test is a method. Put `# clear-clause: <spec>#<id>` on the line directly above `def test_…` (or above
   `# clear-needs:` when there is one), and make the first line of the method's docstring its name:
   `"""site#2.1: every relative link leads to a published page"""`. The name starts with a clause the tag cites,
