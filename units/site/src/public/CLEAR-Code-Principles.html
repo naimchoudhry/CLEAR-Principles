@@ -222,7 +222,7 @@ h2[id], h3[id], dt[id] { scroll-margin-top: 64px; }
 <header>
   <p class="eyebrow">Code principles for living, agent-maintained codebases · Any agent tool · Version 1.3 · Experimental draft · <a href="index.html">New to CLEAR? Start with the overview</a></p>
   <h1 class="wordmark" aria-label="CLEAR"><span aria-hidden="true">C</span><span aria-hidden="true">L</span><span aria-hidden="true">E</span><span aria-hidden="true">A</span><span aria-hidden="true">R</span></h1>
-  <p class="lede">Agents write and change the code. People decide what it must do and accept the risk. A codebase that keeps changing with the business needs every change to be cheap, scoped and provable, so each one enters as a change to numbered clauses before it touches code, and is checked by an auditor that writes its evidence from those clauses alone. Version control is the system of record: every clause, delta, approval and report is a file in the repository, every rule is a check that CI runs, and nothing relies on an agent's word about its own work. The cost of a change scales with the size of the business change, not the size of the codebase. Code stays readable by default and is optimised only where a measured budget demands it. The principles apply in any language, with any agent tool and under regulation, and the examples are in language-neutral pseudocode.</p>
+  <p class="lede">Agents write and change the code. People decide what it must do and accept the risk. A codebase that keeps changing with the business needs every change to be cheap, scoped and provable, so each one enters as a change to numbered clauses before it touches code, and is checked by an auditor that writes its evidence from those clauses alone. Version control is the system of record: every clause, delta, approval and report is a file in the repository, every rule is a check that CI runs, and nothing relies on an agent's word about its own work. No reason for a behaviour lives only in a chat session, because a session disappears, and code without its reasons is like a compiled program whose source was thrown away. The cost of a change scales with the size of the business change, not the size of the codebase. Code stays readable by default and is optimised only where a measured budget demands it. The principles apply in any language, with any agent tool and under regulation, and the examples are in language-neutral pseudocode.</p>
   <ul class="legend">
     <li><b>C</b>Clause-anchored contracts</li>
     <li><b>L</b>Ledgered change</li>
@@ -259,7 +259,7 @@ h2[id], h3[id], dt[id] { scroll-margin-top: 64px; }
 
 <section class="section" aria-labelledby="zones-h">
   <h2 id="zones-h">Three zones and the process <span class="mark mark-changed">Changed</span></h2>
-  <p class="intro">Every artifact belongs to one zone. The zone decides who may write it, and whether it is the truth or a copy of the truth. An agent that can't tell the two apart will fix the wrong one. The rules for the zones live in a fourth, protected place: the process itself.</p>
+  <p class="intro">Every artifact belongs to one zone. The zone decides who may write it, and whether it is the truth or a copy of the truth. Source is to Derived what a program's source is to its compiled output: a change is made in the first, and the second follows. An agent that can't tell the two apart will fix the wrong one. The rules for the zones live in a fourth, protected place: the process itself.</p>
   <div class="zones">
     <div class="tier zone-source">
       <span class="tag">Source · people approve</span>
@@ -456,8 +456,10 @@ PaymentService(calendar: WorkingDayCalendar, clock: Clock)</pre></div>
 
     <article class="card">
       <div class="card-head"><span class="letter" aria-hidden="true">L</span><h3 id="l-h">Ledgered change</h3></div>
-      <p class="rule">A business change enters as a delta to the clauses before it touches code. Each delta is its own file, and the ledger built from them is the history an agent reads instead of the diff.</p>
+      <p class="rule">A business change enters as a delta to the clauses before it touches code. Each delta is its own file, and the ledger built from them is the history an agent reads instead of the diff. It is also the audit trail: who decided each behaviour, when and why.</p>
       <ul>
+        <li>Without the ledger, the reason for a behaviour lives in a chat session that disappears. That is like writing a program in Fortran, compiling it and throwing the source away: every later change has to work the source back out of the assembly. The delta's Why line, the clause's Decided line and the approval record are the source, and they are kept.</li>
+        <li>The trail never depends on a kept transcript. Tier 0 and 1 keep transcripts as supporting detail, but the decision itself is in the delta.</li>
         <li>There are five kinds of delta: Add, Supersede, Clarify, Retire and Move.</li>
         <li>One file per delta, named after its ticket, so parallel changes never collide over a shared table or a number. CI numbers deltas in merge order, and the ledger is generated, not edited.</li>
         <li>CI writes each approval into the record as it is given. No agent or person types "approved".</li>
@@ -569,6 +571,7 @@ PaymentService(calendar: WorkingDayCalendar, clock: Clock)</pre></div>
         <li>Regeneration keeps the file path and everything in the contract, so consumers and build configuration don't change.</li>
         <li>Regeneration never rewrites stored state. Schemas, migrations and serialisation formats belong to the contract. Migrations are append-only, and compatibility evidence checks that data written by the last release still reads.</li>
         <li>Any implementation that passes the evidence may replace the current one. Nobody needs to understand the old code to replace it.</li>
+        <li>This works only because the source is kept. Code is treated like a compiler's output: what it must do is decided in the clauses and never worked back out of the code.</li>
         <li>Every implementation file declares the clauses it implements. Every commit is signed by the identity of the role that made it, and carries trailers for its role, agent tool, model and session.</li>
         <li>A commit hook writes the trailers from the role's settings. A model's own claim about which model it is doesn't count, because models often get it wrong.</li>
       </ul>
@@ -1343,7 +1346,7 @@ Open      3.2  Does "today" mean the customer's time zone
 
 <section class="section" aria-labelledby="trust-h">
   <h2 id="trust-h">Trust and staleness <span class="mark mark-changed">Changed</span></h2>
-  <p class="intro">Specs in version control mean an agent doesn't have to rebuild context from the code, but only when the spec is provably current. CI's signed report in the records branch is what proves it, and five fingerprints say whether it still applies.</p>
+  <p class="intro">Specs in version control mean an agent doesn't have to work the intent back out of the code, but only when the spec is provably current. CI's signed report in the records branch is what proves it, and five fingerprints say whether it still applies.</p>
   <div class="audit">
     <ul class="steps rules">
       <li><div><b>Fingerprint five things</b><p>The spec, the contract, the evidence, the units and the environment, each over exactly the paths in the table below. A change to any of them makes the report stale. Records are never fingerprinted, so writing a report can't make it stale.</p></div></li>
@@ -1568,7 +1571,7 @@ git ls-files -s -- payments \
     <table>
       <thead><tr><th scope="col">Question</th><th scope="col">Answer</th></tr></thead>
       <tbody>
-        <tr><td>Who decided this behaviour?</td><td>The delta file, its Decided line and the approval record CI wrote as each approval was given: who approved, in what capacity and when, before any code</td></tr>
+        <tr><td>Who decided this behaviour?</td><td>The delta file, its Decided line and the approval record CI wrote as each approval was given: who approved, in what capacity and when, before any code. None of it depends on a chat session being kept</td></tr>
         <tr><td>Was there segregation of duties?</td><td>Signed commits from separate role identities, <code>clear/roles</code> and <code>clear/approvals</code> results, code-owner approvals, the rule that one person can't drive the builder and then approve its evidence or its code, and the auditor isolation recorded in each report</td></tr>
         <tr><td>Show me the traceability</td><td><code>clear matrix</code> per release: hazard or control → clause → evidence → results → implementing units → commits → approvals</td></tr>
         <tr><td>Can you reproduce it?</td><td>Not the generation, because models aren't deterministic. The verification is: the release tag, the recorded seeds and the environment fingerprint give the same verdict when re-run</td></tr>
@@ -2166,6 +2169,7 @@ clear-records branch                <span class="k">RECORD</span>    CI only, ap
     <div><dt id="g-add">Add</dt><dd>The delta kind for new behaviour, a new dependency, or a bug that reveals a missing rule. The new clause takes the next free ID. See <a href="#ids-h">Clause IDs</a>.</dd></div>
     <div><dt id="g-approval-record">Approval record</dt><dd>The file CI writes as each person approves, at every gate: who, in what capacity, when, and a fingerprint of what they approved. It lives on the records branch, and an approval goes stale if what it covers changes. See <a href="#approvals-h">What an approval covers</a>.</dd></div>
     <div><dt id="g-audit-depth">Audit depth</dt><dd>Full or scoped. Changed, critical and low-streak clauses get a full audit. Stable Tier 2 and 3 clauses only have their existing evidence re-run. See <a href="#trust-h">Trust and staleness</a>.</dd></div>
+    <div><dt id="g-audit-trail">Audit trail</dt><dd>The record of who decided each behaviour, who checked it and when: the clause's Decided line, the delta, the approval records and CI's signed reports. It lives in version control, so it outlasts any chat session. See <a href="#l-h">Ledgered change</a> and <a href="#assure-h">Regulated systems</a>.</dd></div>
     <div><dt id="g-auditor">Auditor</dt><dd>The agent role that writes evidence from the spec and contracts alone, then, in a fresh session, runs the backward check. Ideally a different model, from another vendor, from the builder. See <a href="#a-h">Audited independently</a> and <a href="#roles-h">Roles and models</a>.</dd></div>
     <div><dt id="g-backward-check">Backward check</dt><dd>The auditor reads a PR's diff and maps every behaviour it adds to a clause. Behaviour with no clause becomes a finding. It catches scope creep. See <a href="#audit-h">The audit</a>.</dd></div>
     <div><dt id="g-blast-radius">Blast radius</dt><dd>The units that implement the changed clauses, plus every consumer of a changed contract. Its evidence runs in full, along with the contract tests other units keep for a touched unit, and <code>clear radius</code> works it out. See <a href="#loop-h">A change, end to end</a>.</dd></div>

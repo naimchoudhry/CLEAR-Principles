@@ -103,6 +103,10 @@ header { display: flex; flex-direction: column; gap: 20px; }
 .panel.clear .tag { color: var(--accent); }
 .panel .q { font-family: var(--f-display); font-size: 1.15rem; font-weight: 600; }
 .panel ul { margin: 0; padding-left: 18px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; font-size: 0.93rem; }
+.analogy { border-left: 3px solid var(--accent); padding: 4px 0 4px 18px; display: flex; flex-direction: column; gap: 8px; max-width: 72ch; }
+.analogy .tag { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.analogy .q { font-family: var(--f-display); font-size: 1.15rem; font-weight: 600; }
+.analogy p:not(.q) { color: var(--muted); }
 
 /* Principles */
 .principles { display: flex; flex-direction: column; gap: 12px; }
@@ -234,8 +238,8 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; }
       </div>
       <div class="why-item">
         <h2><span class="n" aria-hidden="true">4</span>No audit trail</h2>
-        <p>The reason for a behaviour lives in a chat session that disappears. A commit shows that the code changed, not who decided it should, or who checked it.</p>
-        <p class="fix"><b>CLEAR</b>Every decision is a numbered clause with a dated delta and a named approval, and CI signs the report. Any behaviour traces from clause to test to code to approval.</p>
+        <p>The reason for a behaviour lives in a chat session that disappears. It is like writing a program in Fortran, compiling it and throwing the source away: the next change has to work the intent back out of the output. A commit shows that the code changed, not who decided it should, or who checked it.</p>
+        <p class="fix"><b>CLEAR</b>The source is kept. Every decision is a numbered clause with a dated delta and a named approval, and CI signs the report. Any behaviour traces from clause to test to code to approval.</p>
       </div>
       <div class="why-item">
         <h2><span class="n" aria-hidden="true">5</span>Code nobody dares replace</h2>
@@ -250,7 +254,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; }
     </div>
     <a class="more" href="CLEAR-Code-Principles.html#measure-h">How to measure whether it works →</a>
   </div>
-  <p class="lede">SOLID was designed for people writing code by hand. When agents write and change the code, nobody reads every line, so the question changes from "is this code well structured?" to "who decided what it must do, and who checked that it does?" CLEAR answers that. Every change starts as a change to numbered clauses that people approve. An independent auditor writes tests from those clauses alone. Git and CI record and enforce everything. The cost of a change follows the size of the business change, not the size of the codebase.</p>
+  <p class="lede">SOLID was designed for people writing code by hand. When agents write and change the code, nobody reads every line, so the question changes from "is this code well structured?" to "who decided what it must do, and who checked that it does?" CLEAR answers that with a record that outlasts any chat session. Every change starts as a change to numbered clauses that people approve. An independent auditor writes tests from those clauses alone. Git and CI record and enforce everything. The cost of a change follows the size of the business change, not the size of the codebase.</p>
   <a class="cta" href="CLEAR-Code-Principles.html">Read the full reference <span aria-hidden="true">→</span></a>
 </header>
 
@@ -276,6 +280,12 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; }
       </ul>
     </div>
   </div>
+  <aside class="analogy" aria-labelledby="lost-source-h">
+    <span class="tag" id="lost-source-h">The lost source</span>
+    <p class="q">Imagine writing a program in Fortran, compiling it, then throwing the source away.</p>
+    <p>Every later change would start by working the source back out of the assembly. Most agent-written code is maintained this way today. The decisions were made in a chat session, the session is gone, and the next agent has to guess the intent from the code it left behind.</p>
+    <p>CLEAR keeps the source. The clauses, the deltas and the approvals stay in version control, where anyone can see who decided what, and why. The code is only the compiled output.</p>
+  </aside>
   <figure class="diagram">
     <div class="canvas">
     <svg viewBox="0 0 980 300" role="img" aria-label="Where people look. Under SOLID a developer writes the code and a reviewer reads the diff before merging. Under CLEAR people approve the clauses and read CI's report, the auditor writes tests from the clauses, the builder writes code until they pass, and the code itself stays collapsed." style="min-width: 700px">
@@ -546,11 +556,12 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; }
       </div>
     </article>
     <article class="principle">
-      <div class="p-head"><span class="letter" aria-hidden="true">L</span><div><h3>Ledgered change</h3><p class="p-lead">The history of why the system behaves as it does, readable without the diff.</p></div></div>
+      <div class="p-head"><span class="letter" aria-hidden="true">L</span><div><h3>Ledgered change</h3><p class="p-lead">The audit trail: who decided each behaviour, when and why, readable without the diff and kept after the chat is gone.</p></div></div>
       <div class="p-body">
         <div class="p-col">
           <span class="p-tag">In practice</span>
           <ul>
+          <li>Each delta says why the change was made, and CI records who approved it. Nothing depends on anyone keeping a chat session.</li>
           <li>There are five kinds of delta: Add, Supersede, Clarify, Retire and Move. Each is one file, named after its ticket.</li>
           <li>A bug fix is an Add, and its regression test cites the new clause. A refactor has no delta, so it must pass the existing evidence unchanged.</li>
           <li>CI records each approval as it is given and generates the ledger. Agents read the ledger instead of the diff.</li>
@@ -636,7 +647,7 @@ test "clause 2.4: after cut-off executes next working day"
       </div>
     </article>
     <article class="principle">
-      <div class="p-head"><span class="letter" aria-hidden="true">R</span><div><h3>Regenerable, not repaired</h3><p class="p-lead">Code is disposable. The clauses, the contract and the evidence are what last.</p></div></div>
+      <div class="p-head"><span class="letter" aria-hidden="true">R</span><div><h3>Regenerable, not repaired</h3><p class="p-lead">Code is disposable, like a compiler's output. The clauses, the contract and the evidence are what you keep.</p></div></div>
       <div class="p-body">
         <div class="p-col">
           <span class="p-tag">In practice</span>
