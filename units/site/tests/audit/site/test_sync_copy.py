@@ -29,7 +29,7 @@ class SyncCopy(SyncCase):
         self.eq("4.1", o, b"<h1>Overview</h1>\n", "index.html: ")
         self.eq("4.1", r, b"<h1>Reference</h1>\n", "CLEAR-Code-Principles.html: ")
 
-    # clear-clause: site#4.1, site#1.1
+    # clear-clause: site#4.1
     def test_destination_holds_only_the_two_pages_afterwards(self):
         """site#4.1: after a run the destination holds only the two pages, even if the source holds more"""
         s = self.make_source(b"o", b"r")

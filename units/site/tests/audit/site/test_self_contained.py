@@ -3,7 +3,7 @@ import random
 import unittest
 
 from fixtures import env, gen
-from fixtures.pagecheck import (BAD_ATTRS, BAD_TAGS, PAGES, Doc, css_urls, external_problems, load_docs,
+from fixtures.pagecheck import (BAD_ATTRS, BAD_TAGS, LEGACY_ATTRS, LEGACY_TAGS, PAGES, Doc, css_urls, external_problems, load_docs,
                                 missing_url_fragments)
 
 
@@ -29,6 +29,13 @@ class SelfContained(unittest.TestCase):
         """site#3.1: there is no link, base, iframe, object or embed element"""
         found = [(n, t) for n, d in load_docs("3.1").items() for t, _a, _h in d.elements if t in BAD_TAGS]
         self.assertEqual(found, [], "clause 3.1: expected no link, base, iframe, object or embed, got %r" % found)
+
+    # clear-clause: site#3.1
+    def test_no_other_element_or_attribute_that_loads_a_file(self):
+        """site#3.1: no frame, applet or bgsound element and no background, lowsrc, dynsrc or manifest attribute loads a file"""
+        found = [(n, t, a) for n, d in load_docs("3.1").items() for t, attrs, _ in d.elements
+                 for a, v in attrs if (a in LEGACY_ATTRS and v.strip() != "") or t in LEGACY_TAGS]
+        self.assertEqual(found, [], "clause 3.1: expected nothing that loads a file, got %r" % found)
 
     # clear-clause: site#3.1
     def test_no_import_in_a_style(self):
@@ -86,10 +93,13 @@ class SelfContained(unittest.TestCase):
                      '<svg><image href="a.png"/></svg>', '<svg><use xlink:href="s.svg#a"/></svg>',
                      '<audio src="a.mp3"></audio>', '<source src="a.webm">', '<track src="a.vtt">',
                      '<style>a{background-image:image-set("a.png" 1x)}</style>', '<style>a{background:url(//x.org/a.png)}</style>',
-                     '<div data-x="url(http://x.org/a)"></div>']
+                     '<div data-x="url(http://x.org/a)"></div>',
+                     '<body background="a.png">', '<table background="a.png"></table>', '<img lowsrc="a.png">',
+                     '<html manifest="a.appcache">', '<frame src="f.html">', '<applet code="A.class"></applet>',
+                     '<bgsound loop="1">']
         allowed = ['<script>var a = 1;</script>', '<style>a{color:red}</style>', '<a href="https://example.com/">x</a>',
                    '<a href="s.css">x</a>', '<svg><defs><g id="q"/></defs><use href="#q"/></svg>',
-                   '<div style="background:url(#g)"></div>', '<div data-src="x" data-url="y"></div>',
+                   '<div style="background:url(#g)"></div>', '<div data-src="x" data-url="y"></div>', '<body background="">', '<body class="background">',
                    '<meta name="viewport" content="x"><p>url(not a css value in text)</p>', '<script>var u = "url(x)";</script>']
         passed = [h for h in forbidden if not _check(h)]
         flagged = [h for h in allowed if _check(h)]
@@ -106,7 +116,7 @@ class SelfContained(unittest.TestCase):
         bad = ['<script src="a%d.js"></script>', '<img src="a%d.png">', '<link rel="stylesheet" href="s%d.css">',
                '<style>@import "a%d.css";</style>', '<style>p{background:url(https://e.org/%d.png)}</style>',
                '<iframe></iframe>', '<object data="x%d"></object>', '<embed src="e%d">', '<base href="/%d/">',
-               '<video poster="p%d.png"></video>', '<img srcset="a%d.png 2x">', '<div style="background:url(a%d.png)"></div>']
+               '<video poster="p%d.png"></video>', '<body background="b%d.png">', '<html manifest="m%d">', '<img srcset="a%d.png 2x">', '<div style="background:url(a%d.png)"></div>']
         for i in range(200):
             parts = [rng.choice(good).replace("%d", str(rng.randrange(99))) for _ in range(rng.randrange(0, 5))]
             nbad = rng.choice([0, 0, 1, 2])

@@ -85,6 +85,17 @@ class SyncRewrite(SyncCase):
         self.eq("4.2", r, src, "CLEAR-Code-Principles.html: ")
 
     # clear-clause: site#4.2
+    def test_text_rule_also_changes_data_href_and_prefixed_names(self):
+        """site#4.2: the rule is about text, so data-href, xhref and xlink:href values are rewritten too"""
+        src = (b'<a data-href="CLEAR-Overview.html">a</a><a data-href=\'CLEAR-Overview.html#x\'>b</a>'
+               b'<a xhref="CLEAR-Overview.html#y">c</a><use xlink:href="CLEAR-Overview.html"/>')
+        want = (b'<a data-href="index.html">a</a><a data-href=\'index.html#x\'>b</a>'
+                b'<a xhref="index.html#y">c</a><use xlink:href="index.html"/>')
+        o, r = self._out(src, src)
+        self.eq("4.2", o, want, "index.html: ")
+        self.eq("4.2", r, want, "CLEAR-Code-Principles.html: ")
+
+    # clear-clause: site#4.2
     def test_rewrite_changes_nothing_but_the_links(self):
         """site#4.2: a page mixing links and near misses changes only at the links"""
         src = b"head\r\n" + b'<a href="CLEAR-Overview.html">go</a> See CLEAR-Overview.html \xff\r\n' + b'<a href="CLEAR-Overview.html?x=1">q</a>'
@@ -98,6 +109,7 @@ class SyncRewrite(SyncCase):
         """site#4.2: the reference rewrite gives the stated result for every Example (checks the oracle itself)"""
         self.eq("4.2", expected_page(b'<a href="CLEAR-Overview.html">Start</a>'), b'<a href="index.html">Start</a>')
         self.eq("4.2", expected_page(b"<a href='CLEAR-Overview.html#why'>"), b"<a href='index.html#why'>")
+        self.eq("4.2", expected_page(b'<a data-href="CLEAR-Overview.html">'), b'<a data-href="index.html">')
         for s in STAY + STAY_MORE:
             self.eq("4.2", expected_page(s), s)
 

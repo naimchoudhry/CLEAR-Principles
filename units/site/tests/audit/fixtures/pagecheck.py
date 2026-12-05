@@ -15,6 +15,9 @@ SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.\-]*:")
 _VERSION = re.compile(r"CLEAR[ \xa0](\d+)\.(\d+)")
 BAD_ATTRS = ("src", "srcset", "poster", "data")
 BAD_TAGS = ("link", "base", "iframe", "object", "embed")
+# Not named in the Must not, but each loads a file or address, which the Must forbids.
+LEGACY_TAGS = ("frame", "applet", "bgsound")
+LEGACY_ATTRS = ("background", "lowsrc", "dynsrc", "manifest")
 SVG_REF_TAGS = ("image", "use", "feimage", "script")
 
 
@@ -36,8 +39,6 @@ class _Parser(HTMLParser):
                 self.doc.title = ""
             if tag == "style":
                 self.doc.style_texts.append("")
-            if tag == "script":
-                self.doc.script_texts.append("")
 
     def handle_endtag(self, tag):
         if tag == "head":
@@ -52,8 +53,6 @@ class _Parser(HTMLParser):
             self.doc.title += data
         elif self.collect == "style":
             self.doc.style_texts[-1] += data
-        elif self.collect == "script":
-            self.doc.script_texts[-1] += data
 
 
 class Doc(object):
@@ -63,7 +62,6 @@ class Doc(object):
         self.title = None
         self.title_done = False
         self.style_texts = []
-        self.script_texts = []
         parser = _Parser(self)
         parser.feed(raw)
         parser.close()
@@ -195,9 +193,13 @@ def external_problems(doc):
     for tag, attrs, _ in doc.elements:
         if tag in BAD_TAGS:
             probs.append("element <%s>" % tag)
+        if tag in LEGACY_TAGS:
+            probs.append("element <%s> loads a file" % tag)
         for n, v in attrs:
             if n in BAD_ATTRS:
                 probs.append("<%s> has attribute %s" % (tag, n))
+            if n in LEGACY_ATTRS and v.strip() != "":
+                probs.append("<%s> has attribute %s=%r" % (tag, n, v))
             if tag in SVG_REF_TAGS and n in ("href", "xlink:href") and not v.strip().startswith("#"):
                 probs.append("<%s> loads %s=%r" % (tag, n, v))
     css = list(doc.style_texts) + [v for _, attrs, _h in doc.elements for n, v in attrs if n == "style"]

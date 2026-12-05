@@ -6,7 +6,8 @@ PLAIN = [b"<p>Hello</p>", b"<h1>Title</h1>", "café über".encode("utf-8"), b"\x
 CANDIDATES = [b'<a href="CLEAR-Overview.html">Start</a>', b'<a href="CLEAR-Overview.html#why">Why</a>',
               b"<a href='CLEAR-Overview.html'>Start</a>", b"<a href='CLEAR-Overview.html#x'>X</a>",
               b'href="CLEAR-Overview.html#"', b"href='CLEAR-Overview.html#'",
-              b'<link href="CLEAR-Overview.html">']
+              b'<link href="CLEAR-Overview.html">', b'<a data-href="CLEAR-Overview.html">', b"<a data-href='CLEAR-Overview.html#x'>",
+              b'<a xhref="CLEAR-Overview.html#y">', b'<use xlink:href="CLEAR-Overview.html">']
 NEAR_MISSES = [b"See CLEAR-Overview.html", b'href="CLEAR-Overview.html.bak"', b'href="docs/CLEAR-Overview.html"',
                b'href="clear-overview.html"', b'href="CLEAR-Overview.html?x=1"', b'src="CLEAR-Overview.html"',
                b'title="CLEAR-Overview.html"', b"CLEAR-Overview.html", b'href="./CLEAR-Overview.html"',
