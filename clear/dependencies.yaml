@@ -1,0 +1,11 @@
+# The site and its evidence use Python's standard library only. Any third-party code needs an Add delta with an
+# approval. The workflow uses GitHub's own actions, pinned by major version.
+third_party: none
+actions:
+  - { uses: "actions/checkout@v7", for: "check out the repository" }
+  - { uses: "actions/configure-pages@v6", for: "read the Pages settings" }
+  - { uses: "actions/upload-pages-artifact@v5", for: "upload units/site/src/public" }
+  - { uses: "actions/deploy-pages@v5", for: "deploy the uploaded folder" }
+policy:
+  action_major_updates: process delta
+  action_minor_updates: approved-by-policy   # when the evidence still passes

@@ -1,0 +1,6 @@
+# Risk tiers for CLEAR-Principles. A spec takes the tier of its most critical clause.
+# No regulated standard applies; this mapping is the process owner's judgement.
+mapping: {}
+overrides: []
+minimum: 3            # a static website of two documents: presentation only
+team: one person      # the owner holds spec owner and product owner; Tier 1 isn't available (it needs two people)

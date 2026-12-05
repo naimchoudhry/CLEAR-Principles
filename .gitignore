@@ -1,0 +1,10 @@
+# Python caches (the evidence and the clear command are Python)
+__pycache__/
+*.pyc
+
+# Sandboxes and scratch output
+/sandbox/
+*.log
+
+# macOS
+.DS_Store
