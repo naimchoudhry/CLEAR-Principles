@@ -1,6 +1,6 @@
 # CLEAR rules for CLEAR-Principles
 
-This repository publishes the CLEAR overview and reference as a website, and follows CLEAR 1.3 itself
+This repository publishes the CLEAR overview and reference as a website, and follows CLEAR 0.3 itself
 (Clause-anchored contracts, Ledgered change, Explicit local units, Audited independently, Regenerable not
 repaired). Every agent except the auditor follows this file. The auditor follows only its role file in
 `clear/roles/`, plus the platform facts in `clear/environment.md`, which every role may read.
