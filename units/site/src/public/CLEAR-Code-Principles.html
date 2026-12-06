@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="CLEAR 1.3: experimental code principles for living, agent-maintained codebases, with version control, any agent tool and regulated work in mind.">
+<meta name="description" content="CLEAR 0.3: experimental code principles for living, agent-maintained codebases, with version control, any agent tool and regulated work in mind.">
 <title>CLEAR Code Principles</title>
 <style>
 /* Layout: one 1120px reading column. Contents list, zones diagram, five principle cards, the SOLID mapping, the change
@@ -159,7 +159,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; }
   .gen .arrow { transform: rotate(90deg); }
 }
 
-/* Additions in 1.1: contents list, the process zone, a CI badge and change markers. */
+/* Additions in 0.1: contents list, the process zone, a CI badge and change markers. */
 a { color: var(--accent); }
 .toc { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; padding: 0; list-style: none; }
 .toc a { display: inline-block; font-size: 0.85rem; color: var(--ink); text-decoration: none; padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); }
@@ -220,7 +220,7 @@ h2[id], h3[id], dt[id] { scroll-margin-top: 64px; }
 <main class="wrap">
 
 <header>
-  <p class="eyebrow">Code principles for living, agent-maintained codebases · Any agent tool · Version 1.3 · Experimental draft · <a href="index.html">New to CLEAR? Start with the overview</a></p>
+  <p class="eyebrow">Code principles for living, agent-maintained codebases · Any agent tool · Version 0.3 · Experimental draft · <a href="index.html">New to CLEAR? Start with the overview</a></p>
   <h1 class="wordmark" aria-label="CLEAR"><span aria-hidden="true">C</span><span aria-hidden="true">L</span><span aria-hidden="true">E</span><span aria-hidden="true">A</span><span aria-hidden="true">R</span></h1>
   <p class="lede">Agents write and change the code. People decide what it must do and accept the risk. A codebase that keeps changing with the business needs every change to be cheap, scoped and provable, so each one enters as a change to numbered clauses before it touches code, and is checked by an auditor that writes its evidence from those clauses alone. Version control is the system of record: every clause, delta, approval and report is a file in the repository, every rule is a check that CI runs, and nothing relies on an agent's word about its own work. No reason for a behaviour lives only in a chat session, because a session disappears, and code without its reasons is like a compiled program whose source was thrown away. The cost of a change scales with the size of the business change, not the size of the codebase. Code stays readable by default and is optimised only where a measured budget demands it. The principles apply in any language, with any agent tool and under regulation, and the examples are in language-neutral pseudocode.</p>
   <ul class="legend">
@@ -404,7 +404,7 @@ h2[id], h3[id], dt[id] { scroll-margin-top: 64px; }
       <div class="snips two">
         <div class="snip"><span class="fname">specs/payment-cut-off/requirements.md</span>
 <pre tabindex="0">---
-clear: 1.3
+clear: 0.3
 spec: payment-cut-off
 tier: 1
 owners:
@@ -1280,7 +1280,7 @@ UTC, not Europe/London          <span class="k">NOT CAUGHT</span>
       <li><div><b>Write the report <span class="who who-ci">CI</span></b><p>CI combines the results with the auditor's findings, adds fingerprints, streaks and a verdict, and signs it. Any FAIL, unresolved FLAG or OPEN item blocks the merge, and any NOT RUN blocks the release. Ambiguity always goes to a person.</p></div></li>
     </ol>
     <div class="report-wrap">
-<pre tabindex="0" class="report" aria-label="Sample audit report"><span class="h">AUDIT  payment-cut-off   2026-11-27   Tier 1   CLEAR 1.3</span>
+<pre tabindex="0" class="report" aria-label="Sample audit report"><span class="h">AUDIT  payment-cut-off   2026-11-27   Tier 1   CLEAR 0.3</span>
 Written and signed by clear-ci, run 8841
 Spec 4f2c1e9  Contract 77b0e1a  Evidence c3d91f0
 Units 9a31c07d55e2  Environment 1e5a9b2
@@ -1560,7 +1560,7 @@ git ls-files -s -- payments \
       </tbody>
     </table>
   </div>
-  <p class="caption">The trial skipped the day-one minimum in <a href="#adopt-h">Adopting CLEAR</a>, and paid for each gap: a commit with the wrong role trailer, role settings written to the shared git config, and build output that had to be removed by rewriting history. Builder and auditor came from the same vendor, and nothing qualified the auditor. Several 1.3 rules come from this trial.</p>
+  <p class="caption">The trial skipped the day-one minimum in <a href="#adopt-h">Adopting CLEAR</a>, and paid for each gap: a commit with the wrong role trailer, role settings written to the shared git config, and build output that had to be removed by rewriting history. Builder and auditor came from the same vendor, and nothing qualified the auditor. Several 0.3 rules come from this trial.</p>
 </section>
 
 <section class="section" aria-labelledby="assure-h">
@@ -2236,7 +2236,7 @@ clear-records branch                <span class="k">RECORD</span>    CI only, ap
 </section>
 
 <footer>
-  <p class="caption">CLEAR 1.3 · experimental draft · 2 December 2026. Tool-agnostic edition. Marks show what is new or changed since 1.0. New in 1.3, from the first trial: a NOT RUN result for evidence the runner can't run, time limits on every test, instrument checks for evidence that measures, new-seed failures triaged by the auditor, <code>clear examples</code> before Gate 1, user docs in the Derived zone with a <code>clear/docs</code> check, <code>clear/environment.md</code>, auditing without CI, one clause per tag line, ignore rules and a <code>clear/hygiene</code> check, advice on shared test helpers, a day-one minimum for adoption and a first data point. Also in 1.3: a section that defines oracles, and fixes from a review of the whole flow: approvals at every gate tied to what was approved, owners and tier read from main, checks run from main, a revert as a new delta, consumers' contract tests on every change to a provider, one report per audit run, and a failed test that a re-run can't clear. New in 1.2: Tier 0 and 1 specs approved first and merged with their code, a <code>clear/approvals</code> check, approvals that go stale when the intent changes, defined fingerprints, records on their own branch, delta files named by ticket, diff-scoped backward checks in the merge queue, fresh recorded seeds, auditor sandboxes and qualification, the Move delta, policy specs, stored state in the contract, design as Source where a standard requires it, release by policy for Tier 2 and 3, adoption without specs, migration paths from a SOLID codebase, a learning curve comparison with SOLID, learning by role, a glossary, optional ticket tracker links, diagrams, a product owner at Gate 1 from Tier 2 up, the drafter proposing contract changes, CI renumbering of clashing IDs, recorded flag dismissals, a small-team profile, measures of whether CLEAR is working and a revised SOLID mapping. New in 1.1: clause IDs written out, one file per delta, CI-written and signed reports and approval records, five fingerprints, role identities, the <code>clear</code> command with required checks, merge and revert rules, clause states, Tier 0, a regulated profile and a full project structure. The Kiro edition, <code>CLEAR-Code-Principle-Kiro.html</code>, still describes 1.0.</p>
+  <p class="caption">CLEAR 0.3 · experimental draft · 2 December 2026. Tool-agnostic edition. Marks show what is new or changed since 0.0. New in 0.3, from the first trial: a NOT RUN result for evidence the runner can't run, time limits on every test, instrument checks for evidence that measures, new-seed failures triaged by the auditor, <code>clear examples</code> before Gate 1, user docs in the Derived zone with a <code>clear/docs</code> check, <code>clear/environment.md</code>, auditing without CI, one clause per tag line, ignore rules and a <code>clear/hygiene</code> check, advice on shared test helpers, a day-one minimum for adoption and a first data point. Also in 0.3: a section that defines oracles, and fixes from a review of the whole flow: approvals at every gate tied to what was approved, owners and tier read from main, checks run from main, a revert as a new delta, consumers' contract tests on every change to a provider, one report per audit run, and a failed test that a re-run can't clear. New in 0.2: Tier 0 and 1 specs approved first and merged with their code, a <code>clear/approvals</code> check, approvals that go stale when the intent changes, defined fingerprints, records on their own branch, delta files named by ticket, diff-scoped backward checks in the merge queue, fresh recorded seeds, auditor sandboxes and qualification, the Move delta, policy specs, stored state in the contract, design as Source where a standard requires it, release by policy for Tier 2 and 3, adoption without specs, migration paths from a SOLID codebase, a learning curve comparison with SOLID, learning by role, a glossary, optional ticket tracker links, diagrams, a product owner at Gate 1 from Tier 2 up, the drafter proposing contract changes, CI renumbering of clashing IDs, recorded flag dismissals, a small-team profile, measures of whether CLEAR is working and a revised SOLID mapping. New in 0.1: clause IDs written out, one file per delta, CI-written and signed reports and approval records, five fingerprints, role identities, the <code>clear</code> command with required checks, merge and revert rules, clause states, Tier 0, a regulated profile and a full project structure. The Kiro edition, <code>CLEAR-Code-Principle-Kiro.html</code>, still describes 0.0. Until 6 December 2026, versions 0.0 to 0.3 were numbered 1.0 to 1.3.</p>
 </footer>
 
 </main>
