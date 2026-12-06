@@ -851,7 +851,7 @@ Code       collapsed                 targeted review: network retry</pre>
     <ul class="steps rules">
       <li><div><b>Protect main and the records</b><p>No direct pushes to main, no force-pushes and no history rewrites. Signed commits are required. Only CI's identity may push to <code>clear-records</code>, and only to add a report or an entry in an approval record. Required checks apply to administrators too: a check that is wrong is changed through a process delta, never skipped for one PR.</p></div></li>
       <li><div><b>The checks come from main</b><p>CI takes the <code>clear</code> command, the workflows and everything else in <code>clear/</code> from main, never from the PR, so a change can't weaken the checks that judge it. The job that runs the evidence is running code an agent wrote, so it holds no signing key and can't push. A separate job signs the report.</p></div></li>
-      <li><div><b>Use a merge queue</b><p>Two PRs can each pass against the old main and still be stale once both are in. A merge queue or merge train re-runs every deterministic check on the merged result, and CI writes the report for it. The backward check read each PR's own diff, so it is repeated only when two PRs in the group change the same file.</p></div></li>
+      <li><div><b>Use a merge queue</b><p>Two PRs can each pass against the old main and still be stale once both are in. A merge queue or merge train re-runs every deterministic check on the merged result, and CI writes the report for it. The backward check read each PR's own diff, so it is repeated only when two PRs in the group change the same file. <a href="#conflicts-h">When two changes meet</a> covers what to do when they do.</p></div></li>
       <li><div><b>Don't squash away provenance</b><p>Content fingerprints survive a squash, but each commit's identity and trailers don't. Use merge commits or rebase merges, or have CI record the PR's commits before it squashes them.</p></div></li>
       <li><div><b>Approve the spec first, merge it with the code</b><p>For Tier 0 and 1, the intent PR is approved before any evidence or code exists, and CI records the approval then. The evidence and build PR is stacked on it, and both merge together, so a superseded clause stays live on main until the code that replaces it lands. In practice the build PR's branch holds the intent commits, so merging it lands both and closes the intent PR.</p></div></li>
       <li><div><b>Records live beside main, not in it</b><p>In a PR, the report is posted as a check result and a comment. CI also writes it to the <code>clear-records</code> branch, keyed by its fingerprints and run, so main gets no extra commits and any agent on any machine can check currency with <code>clear status</code>.</p></div></li>
@@ -862,6 +862,33 @@ Code       collapsed                 targeted review: network retry</pre>
       <li><div><b>Release branches get their own reports</b><p>A fix taken to a release branch brings its delta and evidence with it, and CI writes a report for that branch.</p></div></li>
       <li><div><b>Contracts across repositories are versioned</b><p>Publish them as packages with semantic versions. A breaking contract change is a major version, and a delta in every repository that consumes it.</p></div></li>
       <li><div><b>Tag releases</b><p>Each release is a signed tag that names its release record. Re-running the evidence at that tag, with the recorded seeds and environment, gives the same verdict.</p></div></li>
+    </ul>
+  </div>
+
+  <h3 class="sub" id="conflicts-h">When two changes meet <span class="mark mark-new">New</span></h3>
+  <p class="intro">Most conflicts are designed out. Each delta is its own file, the ledger is generated, records are added one at a time and tags take one clause per line. What is left is two changes to the same spec, evidence or code. A conflict of text is settled in the merge. A conflict of intent never is: it goes back through Gate 1.</p>
+  <div class="table-wrap wrap-first">
+    <table>
+      <thead><tr><th scope="col">What met</th><th scope="col">Who resolves it, and how</th><th scope="col">The approval</th></tr></thead>
+      <tbody>
+        <tr><td>Two PRs take the same clause ID</td><td>CI. <code>clear ids --renumber</code> gives the later clause the next free ID and updates its tests and tags. See <a href="#ids-h">Clause IDs</a></td><td>Stands. Only the ID changed</td></tr>
+        <tr><td>Both add different clauses at the same place, so git reports a conflict in <code>requirements.md</code></td><td>The drafter, or a person. Keep both clauses, in ID order</td><td>Stands. The clauses the delta names read as they did when they were approved</td></tr>
+        <tr><td>Both change the same clause: main has clarified or superseded it since the delta was written</td><td>The drafter redrafts the delta against the clause now on main. A Supersede retires the clause that merged, not the one it was written against</td><td>Stale. Gate 1 is given again</td></tr>
+        <tr><td>Main has retired, superseded or moved a clause the delta changes or relies on</td><td>The drafter redrafts against the live clause, or the delta is withdrawn. Anything that still cites the tombstone fails the audit</td><td>Stale. Gate 1 is given again</td></tr>
+        <tr><td>Two live clauses contradict each other, with no conflict in git</td><td>Nobody, in a merge. The spec owner decides which intent holds, and a delta supersedes or retires the other</td><td>That delta goes through Gate 1</td></tr>
+        <tr><td>Two PRs edit the same audit test file</td><td>The auditor only, from the merged spec and contracts alone</td><td>The Gate 2 approval is stale wherever the tier has one</td></tr>
+        <tr><td>Two PRs edit the same implementation file</td><td>The builder. The evidence decides whether the result is right</td><td>Gate 3 is given against the new report</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="audit">
+    <ul class="steps rules">
+      <li><div><b>The first to merge wins</b><p>Main is the truth. The later PR adapts to it, and a merged delta is never edited to make room for another.</p></div></li>
+      <li><div><b>Each zone is resolved by its own role</b><p>The drafter or a person resolves Source, the auditor resolves Evidence and the builder resolves Derived. <code>clear/roles</code> judges a resolving commit by the files it changed, like any other commit.</p></div></li>
+      <li><div><b>One merge commit resolves one zone</b><p>Bring main in with a merge, not a rebase, because a rebase would sign other roles' commits again under the wrong identity. Where the conflicts cross zones, the merge commit resolves Source and takes main's version of every other conflicted file. The auditor and then the builder put their changes back in commits of their own.</p></div></li>
+      <li><div><b>A resolution reorders and renumbers, and never rewords</b><p>Whether an approval survives is computed, not argued. The intent fingerprint covers the delta file, the clauses it names and the contract files it changes. If the resolution left those as they were, the approval stands. If it changed one word of them, <code>clear/approvals</code> fails until the approvers approve again.</p></div></li>
+      <li><div><b>Contradictions go back to people</b><p>Git can't see two clauses that disagree. The auditor finds them when it can't write evidence that satisfies both, or when the merge queue runs the merged evidence and one side fails. It raises a finding that names both clauses and never picks a side. The spec stays blocked until a delta settles it.</p></div></li>
+      <li><div><b>See the clash before it happens</b><p>Every delta's front matter names the clauses it changes, so two open deltas that name the same clause are visible before either merges. Keep deltas small and merge them promptly, so few are open against one spec at a time.</p></div></li>
     </ul>
   </div>
 
