@@ -1,5 +1,5 @@
 ---
-clear: 1.3
+clear: 0.3
 spec: site
 tier: 3
 owners:
@@ -43,8 +43,8 @@ Subjects: THE Site (the files in the published folder), THE Sync (the sync comma
 - [1.3] THE Site's pages SHALL name the same CLEAR version: the first `CLEAR <major>.<minor>` in each page's
   `meta` named `description` is the same.
   - Must not: publish a page whose description names no CLEAR version.
-  - Example: descriptions "A short overview of CLEAR 1.3, the agent-era successor…" and "CLEAR 1.3: experimental
-    code principles…" → both name 1.3.
+  - Example: descriptions "A short overview of CLEAR 0.3, the agent-era successor…" and "CLEAR 0.3: experimental
+    code principles…" → both name 0.3.
 
 ### Requirement 2: Links
 
