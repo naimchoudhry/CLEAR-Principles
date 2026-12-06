@@ -134,20 +134,20 @@ class SameVersion(unittest.TestCase):
         self.assertEqual(missing, [], "clause 1.3: expected every page to name a CLEAR version, got none in %r" % missing)
 
     # clear-clause: site#1.3
-    def test_example_both_name_1_3(self):
-        """site#1.3: both descriptions name CLEAR 1.3"""
+    def test_example_both_name_0_3(self):
+        """site#1.3: both descriptions name CLEAR 0.3"""
         v = dict((n, description_version(load_page(n, "1.3")[0])) for n in PAGES)
-        self.assertEqual(v, {OVERVIEW: (1, 3), REFERENCE: (1, 3)}, "clause 1.3: expected both pages to name 1.3, got %r" % (v,))
+        self.assertEqual(v, {OVERVIEW: (0, 3), REFERENCE: (0, 3)}, "clause 1.3: expected both pages to name 0.3, got %r" % (v,))
 
     # clear-clause: site#1.3
     def test_checker_reads_the_first_version_of_the_description(self):
         """site#1.3: the checker takes the first CLEAR version in the description, as in the Example"""
-        a = Doc('<meta name="description" content="A short overview of CLEAR 1.3, the agent-era successor of CLEAR 1.2">')
-        b = Doc('<meta name="description" content="CLEAR 1.3: experimental code principles">')
+        a = Doc('<meta name="description" content="A short overview of CLEAR 0.3, the agent-era successor of CLEAR 0.2">')
+        b = Doc('<meta name="description" content="CLEAR 0.3: experimental code principles">')
         c = Doc('<meta name="description" content="no version here, CLEAR is a name">')
-        d = Doc('<meta name="keywords" content="CLEAR 1.3">')
+        d = Doc('<meta name="keywords" content="CLEAR 0.3">')
         got = [description_version(x) for x in (a, b, c, d)]
-        self.assertEqual(got, [(1, 3), (1, 3), None, None], "clause 1.3: expected [(1, 3), (1, 3), None, None], got %r" % got)
+        self.assertEqual(got, [(0, 3), (0, 3), None, None], "clause 1.3: expected [(0, 3), (0, 3), None, None], got %r" % got)
 
     # clear-clause: site#1.3
     def test_checker_property_over_generated_descriptions(self):
