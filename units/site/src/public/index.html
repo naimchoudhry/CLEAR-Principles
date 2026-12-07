@@ -103,6 +103,7 @@ header { display: flex; flex-direction: column; gap: 20px; }
 .panel.clear .tag { color: var(--accent); }
 .panel .q { font-family: var(--f-display); font-size: 1.15rem; font-weight: 600; }
 .panel ul { margin: 0; padding-left: 18px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; font-size: 0.93rem; }
+.panel > p:not(.q) { font-size: 0.93rem; }
 .analogy { border-left: 3px solid var(--accent); padding: 4px 0 4px 18px; display: flex; flex-direction: column; gap: 8px; max-width: 72ch; }
 .analogy .tag { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 .analogy .q { font-family: var(--f-display); font-size: 1.15rem; font-weight: 600; }
@@ -219,7 +220,8 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; }
   <h1 class="title"><span class="old">SOLID</span><span class="to">to</span><span class="new">CLEAR</span></h1>
   <div class="why">
     <p class="eyebrow">Why CLEAR exists</p>
-    <p>Agent-written code has six problems that SOLID was never designed for, and CLEAR answers each one. The first three are about trusting a change. The last three are about living with the codebase afterwards.</p>
+    <p>CLEAR is designed for AI coding agents. It lets an agent change code knowing what the code is meant to do and how far the change can reach, so it doesn't have to work both out again from the code on every change.</p>
+    <p>Code written by AI coding agents has six problems that SOLID was never designed for, and CLEAR answers each one. The first three are about trusting a change. The last three are about living with the codebase afterwards.</p>
     <div class="why-grid">
       <div class="why-item">
         <h2><span class="n" aria-hidden="true">1</span>Review without understanding</h2>
@@ -244,7 +246,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; }
       <div class="why-item">
         <h2><span class="n" aria-hidden="true">5</span>Code nobody dares replace</h2>
         <p>Agent code grows patch on patch until nobody understands it well enough to replace it. Nothing outside the code says what it must do, so a better model can't simply start again.</p>
-        <p class="fix"><b>CLEAR</b>Any unit can be deleted and rebuilt from its clauses, contract and evidence, with any agent tool or model. The code is disposable. The spec and its tests are what you keep.</p>
+        <p class="fix"><b>CLEAR</b>Any unit can be deleted and rebuilt from its clauses, contract and evidence, with any AI coding agent or model. The code is disposable. The spec and its tests are what you keep.</p>
       </div>
       <div class="why-item">
         <h2><span class="n" aria-hidden="true">6</span>Token debt</h2>
@@ -254,7 +256,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; }
     </div>
     <a class="more" href="CLEAR-Code-Principles.html#measure-h">How to measure whether it works →</a>
   </div>
-  <p class="lede">SOLID was designed for people writing code by hand. When agents write and change the code, nobody reads every line, so the question changes from "is this code well structured?" to "who decided what it must do, and who checked that it does?" CLEAR answers that with a record that outlasts any chat session. Every change starts as a change to numbered clauses that people approve. An independent auditor writes tests from those clauses alone. Git and CI record and enforce everything. The cost of a change follows the size of the business change, not the size of the codebase.</p>
+  <p class="lede">SOLID was designed for people writing code by hand. When AI coding agents write and change the code, nobody reads every line, so the question changes from "is this code well structured?" to "who decided what it must do, and who checked that it does?" CLEAR answers that with a record that outlasts any chat session. Every change starts as a change to numbered clauses that people approve. An independent auditor writes tests from those clauses alone. Git and CI record and enforce everything. The cost of a change follows the size of the business change, not the size of the codebase.</p>
   <a class="cta" href="CLEAR-Code-Principles.html">Read the full reference <span aria-hidden="true">→</span></a>
 </header>
 
@@ -274,7 +276,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; }
       <span class="tag">CLEAR · agent-maintained</span>
       <p class="q">How does every change stay safe when nobody reads the code?</p>
       <ul>
-        <li>Agents write the code. People decide what it must do and accept the risk.</li>
+        <li>AI coding agents write the code. People decide what it must do and accept the risk.</li>
         <li>Numbered clauses and their deltas are the record of intent.</li>
         <li>Every rule is a check that CI runs, and no agent certifies its own work.</li>
       </ul>
@@ -664,7 +666,7 @@ test "clause 2.4: after cut-off executes next working day"
           <pre class="p-code">Move the payment cut-off to 17:30
 
 Role: builder
-Tool: {agent tool and version}
+Tool: {AI coding agent and version}
 Model: {model name and pinned version}
 Clauses: 2.4
 Delta: PAY-91</pre>
@@ -823,6 +825,63 @@ Delta: PAY-91</pre>
   <a class="more" href="CLEAR-Code-Principles.html#tiers-h">Risk tiers →</a>
 </section>
 
+<section class="section" aria-labelledby="should-h">
+  <h2 id="should-h">Should you adopt CLEAR?</h2>
+  <p class="intro">CLEAR is not free. Every change pays for a drafter, an auditor and a backward check as well as the builder, and people approve at up to three gates. That buys an audit trail, evidence nobody marked for themselves, and code that can be replaced. Whether it is worth paying for depends on how long the code will live and who has to trust it.</p>
+  <div class="compare">
+    <div class="panel">
+      <span class="tag">Overkill</span>
+      <p class="q">Small, independent, throwaway or pet projects</p>
+      <ul>
+        <li>One person can still read all of the code, and nobody else has to trust it.</li>
+        <li>The code will be thrown away or rarely changed, so the kept intent never pays for itself.</li>
+        <li>A mistake costs little, and nobody will ask who decided or who checked.</li>
+        <li>The process can outweigh the project. The repository that publishes these pages follows CLEAR as a demonstration: two pages and one short script took 11 clauses and 85 audit tests.</li>
+      </ul>
+      <p>Build it directly. If it outlives its purpose, adopt CLEAR then, starting from what the code does today.</p>
+    </div>
+    <div class="panel clear">
+      <span class="tag">Worth it</span>
+      <p class="q">Regulated and enterprise code that keeps changing</p>
+      <ul>
+        <li>A regulator, an auditor or a customer asks who decided a behaviour and who checked it. CLEAR produces those records as a side effect of normal work.</li>
+        <li>Many people and agents change the same code for years, and nobody can hold all of it in their head.</li>
+        <li>A defect is expensive: money movement, personal data or safety.</li>
+        <li>The codebase is large enough that agents re-reading it is a real cost on every change.</li>
+      </ul>
+      <p>Start with the riskiest and busiest areas. The tiers keep the lighter code cheap.</p>
+    </div>
+  </div>
+  <p class="intro">In between, such as a small product that will live for years, adopt it one area at a time, at the lowest tier the risk allows, with the checks only reporting at first.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">What it costs</th><th scope="col">In practice</th></tr></thead>
+      <tbody>
+        <tr><td>Once</td><td>Role identities, branch protection, a records branch, the <code>clear</code> command and the process folder. Existing code needs clauses and evidence written for it, one area at a time.</td></tr>
+        <tr><td>On every change</td><td>Three more agent runs and up to three approvals. The first trial rebuilt an app of about 8,100 lines: about three lines of evidence for each line of code, about $0.40 a clause in tokens, and 14 decisions from the owner.</td></tr>
+        <tr><td>For people</td><td>Learning to write clauses that can be tested, and to judge evidence instead of reading diffs. Small fixes feel slower, because the intent is approved before the code is written.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="intro">What is still to be proved is that this cost stays level as the codebase grows. One trial shows what a rebuild costs, not that.</p>
+  <a class="more" href="CLEAR-Code-Principles.html#measure-h">Measuring whether it works, and the first trial →</a>
+  <h3 id="iso-h">How CLEAR helps organisations that work to ISO standards</h3>
+  <p class="intro">An organisation that is certified, or working towards it, has to show an auditor how software changes are controlled, checked and recorded. CLEAR produces that evidence as a side effect of normal work, so nobody keeps a separate compliance record by hand. The certificate belongs to the organisation: a standard is met by its whole management system, and CLEAR is one documented part of it.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Standard</th><th scope="col">What the auditor looks at</th><th scope="col">Evidence CLEAR supplies</th></tr></thead>
+      <tbody>
+        <tr><td>ISO 9001</td><td>The organisation's quality management</td><td>A documented process, change control and a record of every approval</td></tr>
+        <tr><td>ISO/IEC 27001</td><td>Its information security management</td><td>Separate role identities, signed commits and protected history</td></tr>
+        <tr><td>ISO/IEC 42001</td><td>How it governs its use of AI</td><td>The closest fit: approved models, human gates and a record of what each agent did</td></tr>
+        <tr><td>ISO 26262, IEC 62304, IEC 61508</td><td>A product's development, for conformity</td><td>Tracing from hazard to clause to evidence, independent checking and Tier 0 review</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="intro">CLEAR covers change control and verification. Each standard also asks for things outside it, such as risk assessment, supplier management, training and incident handling, and under the safety standards an assessor has to accept that independently checked output needs no qualified tool. Your quality or compliance function decides how the records meet your obligations.</p>
+  <a class="more" href="CLEAR-Code-Principles.html#assure-h">Regulated and critical systems →</a>
+</section>
+
 <section class="section" aria-labelledby="start-h">
   <h2 id="start-h">Getting started</h2>
   <div class="two">
@@ -855,7 +914,7 @@ Delta: PAY-91</pre>
     <li><a href="CLEAR-Code-Principles.html#gates-h"><b>The human chain</b><span>Gates, small teams, what to measure and a first trial</span></a></li>
     <li><a href="CLEAR-Code-Principles.html#assure-h"><b>Regulated systems</b><span>Standards mapping and assurance</span></a></li>
     <li><a href="CLEAR-Code-Principles.html#roles-h"><b>Roles and models</b><span>Drafter, auditor and builder, and approved models</span></a></li>
-    <li><a href="CLEAR-Code-Principles.html#tools-h"><b>Any agent tool</b><span>The <code>clear</code> command and required checks</span></a></li>
+    <li><a href="CLEAR-Code-Principles.html#tools-h"><b>Any AI coding agent</b><span>The <code>clear</code> command and required checks</span></a></li>
     <li><a href="CLEAR-Code-Principles.html#structure-h"><b>Project structure</b><span>Where every file lives</span></a></li>
     <li><a href="CLEAR-Code-Principles.html#limits-h"><b>Limits</b><span>What CLEAR can't catch</span></a></li>
   </ul>
