@@ -1436,6 +1436,37 @@ git ls-files -s -- payments \
     </table>
   </div>
   <p class="caption">Depth applies to the specs a change makes stale: those that list a touched unit or depend on a changed contract. Every other spec keeps its report, and nothing runs for it. The thresholds are starting values. Tune them with escaped-defect data. Scoped audits are how the cost of auditing stays proportional to the change.</p>
+
+  <h3 class="sub" id="tamper-h">How a change after the fact is caught <span class="mark mark-new">New</span></h3>
+  <p class="intro">Three things work together. Content hashes show that a file changed. Records pin the hashes each verdict and each approval covered. CI's signature and the protected records branch show that a record is genuine. The hashes alone detect a change. They don't prove who made a record.</p>
+  <ol class="steps">
+    <li><div><b>Hash each file</b><p>Every file in a group gets a hash of its content.</p></div></li>
+    <li><div><b>Hash the list</b><p>The paths and file hashes are sorted and hashed again, which gives one fingerprint for the group. An edit, a new file, a deleted file and a rename all change it.</p></div></li>
+    <li><div><b>Pin it in a record</b><p>A report stores all five fingerprints and is filed under them. An approval record stores the fingerprint of what the person approved.</p></div></li>
+    <li><div><b>Sign and protect the record <span class="who who-ci">CI</span></b><p>CI signs each record and adds it to <code>clear-records</code>, where nothing is ever edited or removed.</p></div></li>
+    <li><div><b>Work the hashes out again</b><p><code>clear status</code> and the required checks never trust a stored answer. They hash the files in front of them and compare the result with the records.</p></div></li>
+  </ol>
+  <div class="table-wrap wrap-first">
+    <table>
+      <thead><tr><th scope="col">What was changed afterwards</th><th scope="col">What no longer matches</th><th scope="col">What happens</th></tr></thead>
+      <tbody>
+        <tr><td>A clause, a delta or a contract, after Gate 1</td><td>The intent fingerprint in the approval record</td><td><code>clear/approvals</code> fails until the approvers approve again</td></tr>
+        <tr><td>An audit test, an oracle or a fixture, after Gate 2</td><td>The evidence fingerprint in the approval record and in the report</td><td>The Gate 2 approval is stale and the report is stale</td></tr>
+        <tr><td>Code, after the report</td><td>The units fingerprint</td><td><code>clear status</code> says stale and names the unit, and <code>clear/currency</code> fails</td></tr>
+        <tr><td>A dependency or the toolchain</td><td>The environment fingerprint</td><td>The evidence is re-run and a new report is written</td></tr>
+        <tr><td>A file added to a unit, removed from it or renamed</td><td>The units fingerprint, because paths are hashed too</td><td>The same as a code change, tagged or not</td></tr>
+        <tr><td>A report or an approval written by hand</td><td>It has no signature from CI</td><td><code>clear/currency</code> and <code>clear/approvals</code> ignore it</td></tr>
+        <tr><td>A record edited or removed later</td><td>The history of <code>clear-records</code>, which only CI may add to</td><td>The push is refused. Release records also sit in write-once storage outside the repository</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="steps rules">
+    <li><div><b>Each record lapses only for what it vouched for</b><p>A Gate 1 approval pins the intent, so a code change leaves it standing. A Gate 2 approval pins the evidence. A report pins all five fingerprints, so any change makes it stale and <code>clear status</code> names the fingerprint that moved.</p></div></li>
+    <li><div><b>A fingerprint detects, a signature proves</b><p>Anyone who can write a record can write matching fingerprints into it. What stops a forged record is CI's signature and the rule that only CI's identity may push to <code>clear-records</code>.</p></div></li>
+    <li><div><b>Short fingerprints are for spotting change</b><p>Twelve characters are plenty to show that something moved. Nothing relies on them to resist forgery. That is the signature's job, and it covers the whole record.</p></div></li>
+    <li><div><b>Without CI, the hashes catch drift, not forgery</b><p>A repository that still writes its reports locally and unsigned gets the staleness checks and nothing more. Read those reports with suspicion, as <a href="#enforce-h">From convention to enforcement</a> says, until CI signs them.</p></div></li>
+    <li><div><b>Two things stay outside</b><p>A change to a file that no fingerprint covers is never seen, so anything that changes behaviour belongs in a unit or in the environment fingerprint. And all of this holds only while the platform, CI and the <code>clear</code> command are sound. See <a href="#limits-h">Limits</a>.</p></div></li>
+  </ul>
 </section>
 
 <section class="section" aria-labelledby="tiers-h">
@@ -2058,7 +2089,7 @@ clear-records branch                <span class="k">RECORD</span>    CI only, ap
       </tbody>
     </table>
   </div>
-  <h3 class="sub">From convention to enforcement</h3>
+  <h3 class="sub" id="enforce-h">From convention to enforcement</h3>
   <div class="table-wrap">
     <table>
       <thead><tr><th scope="col">Rule</th><th scope="col">Enforce with</th><th scope="col">Until it's built</th></tr></thead>
