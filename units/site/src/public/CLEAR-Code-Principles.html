@@ -1381,6 +1381,7 @@ Open      3.2  Does "today" mean the customer's time zone
       <li><div><b>Fingerprint by content</b><p>Each fingerprint hashes a sorted list of paths and file hashes, not a commit, so squash merges and rebases don't make a valid report look stale, and renames still count.</p></div></li>
       <li><div><b>Units means everything that ships</b><p>Every file in each listed unit apart from its tests and contract, which have fingerprints of their own. Not just the tagged files, so an untagged file can't change behaviour unseen.</p></div></li>
       <li><div><b>Only the environment changed?</b><p>Re-run the evidence and write a new report. The code didn't change, so no new backward check is needed.</p></div></li>
+      <li><div><b>Run shared evidence once</b><p>Specs that share a unit share its evidence. <code>clear check-pr</code> and <code>clear report</code> collect the evidence of every spec they cover, build once and run each piece once, on one seed. Each spec is then judged on its own units' results only, so a test in another unit can't pass or fail it. Run spec by spec, the same check repeats the shared evidence for every spec that uses it.</p></div></li>
       <li><div><b>Only CI's report counts</b><p>A report counts only if CI signed it and it sits in the <code>clear-records</code> branch. Anything else fails <code>clear/currency</code>. Each run writes its own report. A spec is current when the latest report for its fingerprints is PASS and no earlier one for the same fingerprints holds a failed test, so a failure can't be re-run until it passes.</p></div></li>
       <li><div><b>Trust a certified spec</b><p>If <code>clear status</code> says current, treat <code>requirements.md</code> as current behaviour, and read source only to make the change.</p></div></li>
       <li><div><b>Otherwise it's unverified</b><p>Read the relevant source before relying on the spec, and say that the spec is stale.</p></div></li>
@@ -1596,6 +1597,7 @@ git ls-files -s -- payments \
         <tr><td>Tokens per change, against the size of the codebase</td><td>Whether cost follows the change or the codebase</td><td>It climbs as the codebase grows. Units are too large to load in one pass, or agents re-read source because specs are stale</td></tr>
         <tr><td>How often <code>clear status</code> says stale</td><td>Whether agents can start from the spec instead of the code</td><td>Often stale. Changes are landing outside the loop, or reports aren't being rewritten</td></tr>
         <tr><td>Review minutes per change, at each gate</td><td>Whether people can keep up with the agents</td><td>Approvals queue for longer than builds take, or are given in seconds</td></tr>
+        <tr><td>Evidence run time per change, and its slowest tests</td><td>Whether checking stays quick enough to run before every push</td><td>It grows faster than the change does. Shared evidence is running once for each spec, or a few slow tests take most of the run</td></tr>
         <tr><td>Escaped defects by cause, per tier</td><td>Which gate is weak, from the table above</td><td>The same cause keeps coming back</td></tr>
         <tr><td>Dismissed flags as a share of all flags</td><td>How noisy the backward check is</td><td>A high share teaches reviewers to ignore flags. Requalify the auditor model or tighten its role file</td></tr>
         <tr><td>Planted faults caught, per tier</td><td>Whether the evidence would catch a real fault</td><td>A falling score, or missed faults that cluster in one unit</td></tr>
@@ -1615,6 +1617,7 @@ git ls-files -s -- payments \
         <tr><td>Disagreement</td><td>Builders found 25 problems in the evidence. The auditor fixed each one, and Decided lines settled the ambiguities</td></tr>
         <tr><td>New-seed failures</td><td>2, both in the evidence, not the code</td></tr>
         <tr><td>Content fingerprints</td><td>All 17 reports stayed current through a history rewrite that changed every commit ID</td></tr>
+        <tr><td>Checking a later change</td><td>A fix to two clauses made nine specs stale, because their units are shared. The check took 49 minutes while shared evidence ran once for each spec, and 9 minutes once each piece ran once</td></tr>
       </tbody>
     </table>
   </div>
@@ -1764,7 +1767,7 @@ git ls-files -s -- payments \
   </div>
   <div class="audit">
     <ul class="steps rules">
-      <li><div><b>One identity per role</b><p>Each role's checkout has its own name and signing key, set with <code>git config --worktree</code> once <code>extensions.worktreeConfig</code> is on, or the role runs as a CI job or hosted agent under a bot account. For Tier 0 and 1 the auditor always runs that way, so its key never sits on a developer's machine, while <code>clear-ci</code> itself still runs only deterministic commands. A person driving an agent locally signs as themselves, and the Role trailer says which role they were in.</p></div></li>
+      <li><div><b>One identity per role</b><p>Each role's checkout has its own name and signing key, set with <code>git config --worktree</code> once <code>extensions.worktreeConfig</code> is on, or the role runs as a CI job or hosted agent under a bot account. For Tier 0 and 1 the auditor always runs that way, so its key never sits on a developer's machine, while <code>clear-ci</code> itself still runs only deterministic commands. A person driving an agent locally signs as themselves, and the Role trailer says which role they were in. A new worktree starts with a copy of the settings of the checkout it was made from, so set its own role, tool and model before its first commit.</p></div></li>
       <li><div><b>Trailers come from configuration</b><p>A commit hook reads the role, tool and model from the checkout's settings. The model never types them.</p></div></li>
       <li><div><b>Pin every model</b><p><code>clear/models.yaml</code> lists the approved tools and exact model versions per role, with each vendor's data terms. <code>clear/provenance</code> rejects anything else.</p></div></li>
       <li><div><b>Qualify a new auditor model</b><p>Before it audits anything, it must reach the catch rate set in <code>models.yaml</code> on the qualification set: past changes with planted defects, unrequested behaviour and text aimed at the auditor, and known answers. Then re-audit Tier 0 and 1 in full, and the rest as a rolling sample. A new builder model needs nothing extra, because the audit checks its work anyway.</p></div></li>
@@ -1831,8 +1834,8 @@ git interpret-trailers --in-place --if-exists replace \
         <tr><td><code>clear examples &lt;spec&gt;</code></td><td>Runs each Example through the spec's oracles and property tests, and lists any that another clause rejects</td><td>Drafter, CI, before Gate 1</td></tr>
         <tr><td><code>clear evidence &lt;spec&gt;</code></td><td>Runs the evidence on a fresh seed, or on a recorded one with <code>--seed</code></td><td>Builder, CI</td></tr>
         <tr><td><code>clear worktree auditor &lt;spec&gt;</code></td><td>Creates the auditor's workspace and sets its identity: a detached sparse worktree, or with <code>--export</code> a sandbox copy for Tier 0 and 1</td><td>Auditor, CI</td></tr>
-        <tr><td><code>clear check-pr</code></td><td>Runs every required check and writes the PR summary</td><td>CI, and any agent before it pushes</td></tr>
-        <tr><td><code>clear report &lt;spec&gt;</code></td><td>Writes and signs the report into the records branch, keyed by its fingerprints and run</td><td>CI only</td></tr>
+        <tr><td><code>clear check-pr</code></td><td>Runs every required check and writes the PR summary. Evidence that several specs share runs once</td><td>CI, and any agent before it pushes</td></tr>
+        <tr><td><code>clear report [spec…]</code></td><td>Writes and signs a report for each spec named, or for every spec, into the records branch, keyed by its fingerprints and run. Evidence that several specs share runs once</td><td>CI only</td></tr>
         <tr><td><code>clear ledger &lt;spec&gt;</code></td><td>Builds the ledger from delta files and approval records, numbered in merge order</td><td>Anyone</td></tr>
         <tr><td><code>clear matrix --release &lt;tag&gt;</code></td><td>The traceability matrix for a release</td><td>CI at release, auditors</td></tr>
         <tr><td><code>clear qualify &lt;model&gt;</code></td><td>Runs a candidate auditor model against the qualification set and records its catch rate</td><td>Process owner, before approving a model</td></tr>
@@ -2130,7 +2133,7 @@ clear-records branch                <span class="k">RECORD</span>    CI only, ap
   <p class="intro">Most checks can wait in report-only mode. These four can't, because each costs minutes at setup and hours to put right later. <a href="#trial-h">The first trial</a> skipped them and paid for each one.</p>
   <ul class="steps rules">
     <li><div><b>The commit hook</b><p>It writes the Role, Tool and Model trailers from the checkout's settings, so a wrong label can't be typed.</p></div></li>
-    <li><div><b>Per-worktree identities</b><p>Turn on <code>extensions.worktreeConfig</code> and set each role with <code>git config --worktree</code>, so one role's settings never leak into the shared config.</p></div></li>
+    <li><div><b>Per-worktree identities</b><p>Turn on <code>extensions.worktreeConfig</code> and set each role with <code>git config --worktree</code>, so one role's settings never leak into the shared config. <code>git worktree add</code> copies the current checkout's settings into the new worktree, so give each new worktree its own role before its first commit. If you don't, an agent there commits under the role of whoever made the worktree.</p></div></li>
     <li><div><b>Ignore rules</b><p>Build output, caches and generated files are ignored before the first commit, and <code>clear/hygiene</code> runs from the start.</p></div></li>
     <li><div><b>A local <code>clear check-pr</code></b><p>Until CI runs it, run it before every merge.</p></div></li>
   </ul>
@@ -2210,6 +2213,7 @@ clear-records branch                <span class="k">RECORD</span>    CI only, ap
   <p>The backward check is a model reading code, so it can miss things, and text planted in a diff can try to steer it. Structural coverage finds only the code the evidence never runs, so strength checks and human code review for Tier 0 and 1 are the other checks on the checker.</p>
   <p>The claim that the cost of a change follows its size, not the size of the codebase, hasn't been measured. CLEAR adds a drafter, an auditor and a backward check to every change, so a small change costs more than building alone. <a href="#trial-h">One trial</a> priced a full rebuild, but not yet the changes that follow it. <a href="#measure-h">Measuring whether CLEAR is working</a> lists what to record.</p>
   <p>Three kinds of change cost in proportion to the code they reach, not to the change. A new auditor model re-audits Tier 0 and 1 in full. A toolchain or shared-helper change re-runs the evidence of every spec it touches. A change to a policy spec runs in every unit the policy lists. All three are rare, and only the first spends model tokens.</p>
+  <p>The time the evidence takes follows the specs a change makes stale, not the lines it changes. <a href="#trial-h">In the trial app</a>, a fix to two clauses meant re-running the evidence of nine specs. Small units with few consumers keep that number down, but no rule caps it, so record the run time and watch it.</p>
   <p>The gates depend on people having time to read. Approvers who can't keep up turn every gate into a rubber stamp, and no check detects that.</p>
   <p>Tags can go stale. Fingerprinting whole unit folders, the backward check and coverage between them catch untagged and mis-tagged files.</p>
   <p>Role identities are only as strong as the keys behind them. Keep signing keys per role and per machine, and revoke them like any other credential.</p>
