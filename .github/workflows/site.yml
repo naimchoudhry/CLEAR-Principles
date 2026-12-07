@@ -37,12 +37,22 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.retry.outputs.page_url || steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
           path: units/site/src/public
+      # The deployment sometimes can't find the artifact the step above has just uploaded (PROC-4). One failure is
+      # let through, and after a wait the deployment is tried once more. A second failure fails the job.
       - id: deploy
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - name: Wait before the second try
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 60
+      - id: retry
+        name: Deploy again
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
