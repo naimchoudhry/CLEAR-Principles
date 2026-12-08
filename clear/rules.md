@@ -105,7 +105,8 @@ new content. A new page, a renamed page or a new kind of resource needs one.
 ## Checks
 
 `clear/bin/clear check-pr` runs every check locally: ids, deltas, tags, roles, evidence, docs, hygiene, and
-approvals (report-only for now). Run it before every merge. GitHub Actions also runs the evidence on every push
+approvals (report-only for now). It also lists, as a report only, the process deltas in `clear/deltas/` that the
+process owner hasn't signed. Run it before every merge. GitHub Actions also runs the evidence on every push
 and pull request, and publishes the site only when it passes (`.github/workflows/site.yml`). Only reports written
 by `clear/bin/clear report` to `clear-records` count, and only approvals written there by a person running
 `clear/bin/clear approve`. An approval in a chat is not a gate.
