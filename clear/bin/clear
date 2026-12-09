@@ -200,10 +200,48 @@ def fingerprints(spec):
             "environment": hashlib.sha1(env.encode()).hexdigest()[:12]}
 
 
-def handcheck_key(spec, fp=None):
-    """What a hand check depends on: the spec, the contract and the unit as they are now."""
-    fp = fp or fingerprints(spec)
-    return "-".join([fp["spec"], fp["contract"], fp["units"]])
+_implemented = []  # implemented_in()'s answer, worked out once in a run
+
+
+def implemented_in():
+    """(tagged, untagged, hashes). tagged: (spec, clause) -> the files with a clear-implements tag for it.
+    untagged: unit -> its files with no clear-implements tag, the published pages among them. A unit's files are
+    the ones its units fingerprint covers. hashes: file -> the hash of its content."""
+    if _implemented:
+        return _implemented[0]
+    tagged, untagged = {}, {}
+    for unit in unit_names():
+        untagged[unit] = []
+        for f in files_under(f"units/{unit}", exclude=(f"units/{unit}/tests/", f"units/{unit}/contract/")):
+            source = Path(f).suffix in SOURCE_EXT and CONTENT not in f
+            refs = {ref for kind, value, _ in (tags_in(f) if source else [])
+                    if kind == "implements" for ref in REF.findall(value)}
+            for ref in refs:
+                tagged.setdefault(ref, set()).add(f)
+            if not refs:
+                untagged[unit].append(f)
+    paths = sorted({f for files in untagged.values() for f in files} | {f for files in tagged.values() for f in files})
+    ids = subprocess.run(["git", "-C", str(ROOT), "hash-object", "--stdin-paths"], input="\n".join(paths),
+                         capture_output=True, text=True, check=True).stdout.split()
+    _implemented.append((tagged, untagged, dict(zip(paths, ids))))
+    return _implemented[0]
+
+
+def clause_keys(spec):
+    """live clause -> its hand-check key (PROC-6). The key covers the clause's text, the files tagged with the
+    clause, and what could serve any clause: the files with no tag in the spec's units. The contract is left out:
+    a contract change counts through the tagged source that changes with it."""
+    s = load_spec(spec)
+    tagged, untagged, hashes = implemented_in()
+    listing = lambda files: "\n".join(f"{hashes[f]} {f}" for f in sorted(set(files)))
+    shared_key = listing(f for u in s["units"] for f in untagged.get(u, []))
+    keys = {}
+    for cid, c in s["clauses"].items():
+        if c["tombstone"]:
+            continue
+        parts = [hashlib.sha1(c["text"].encode()).hexdigest(), listing(tagged.get((spec, cid), ())), shared_key]
+        keys[cid] = "clause-" + hashlib.sha1("\n".join(parts).encode()).hexdigest()[:12]
+    return keys
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -433,23 +471,25 @@ def run_evidence(units, seed, provides):
     return results, durations, built, out
 
 
-def hand_checks(spec, key):
-    """clause -> the latest hand check recorded for this key (spec, contract, units and app as they are now)."""
-    checks = {}
+def hand_checks(spec):
+    """clause -> the latest hand check recorded under the clause's key as it is now."""
+    keys, checks = clause_keys(spec), {}
     for cid in git("ls-tree", "--name-only", f"{RECORDS}:{spec}/handchecks/", check=False).split():
+        if cid not in keys:
+            continue
         names = [n for n in git("ls-tree", "--name-only", f"{RECORDS}:{spec}/handchecks/{cid}/", check=False).split()
-                 if n.startswith(key + "-")]
+                 if n.startswith(keys[cid] + "-")]
         if names:
             checks[cid] = json.loads(git("show", f"{RECORDS}:{spec}/handchecks/{cid}/{max(names)}"))
     return checks
 
 
-def evaluate(spec, run, provides, key=None):
+def evaluate(spec, run, provides):
     """One row per live clause: (id, result, tests, lines, notes)."""
     s = load_spec(spec)
     tests = audit_tests(spec)
     results, durations, built, out = run
-    checks = hand_checks(spec, key or handcheck_key(spec))
+    checks = hand_checks(spec)
     rows = []
     for cid, c in sorted(s["clauses"].items(), key=lambda kv: clause_order(kv[0])):
         if c["tombstone"]:
@@ -594,7 +634,7 @@ def cmd_status(a):
         line = f"{spec:28} {state:11}  verdict {verdict}" + (f"  changed: {', '.join(changed)}" if changed else "")
         not_run = [c["id"] for c in report.get("clauses", []) if c["result"] == "NOT RUN"]
         if not changed and not_run:
-            checked = hand_checks(spec, handcheck_key(spec, current))
+            checked = hand_checks(spec)
             waiting = [cid for cid in not_run if checked.get(cid, {}).get("result") != "pass"]
             line += f"  release: {'ready (hand checks recorded)' if not waiting else 'waits for ' + ', '.join(waiting)}"
         print(line)
@@ -676,7 +716,7 @@ def cmd_evidence(a):
 def write_report(spec, seed, run, provides):
     s = load_spec(spec)
     fp = fingerprints(spec)
-    rows = evaluate(spec, run, provides, handcheck_key(spec, fp))
+    rows = evaluate(spec, run, provides)
     folder = s["folder"] / "findings"
     report = {
         "spec": spec, "tier": s["tier"], "clear": "0.3", "command": COMMAND_VERSION, "written_at": now(),
@@ -781,8 +821,10 @@ def cmd_handcheck(a):
         sys.exit(f"clear: {a.clause} isn't a live clause")
     if git("status", "--porcelain").strip():
         print("clear: note: the working tree has uncommitted changes; the check is keyed to the files as they are")
-    key = handcheck_key(spec)
+    key = clause_keys(spec)[cid]
+    tagged = sorted(implemented_in()[0].get((spec, cid), ()))
     record = {"spec": spec, "clause": cid, "result": a.result, "by": by, "at": now(), "note": a.note, "key": key,
+              "files": tagged,
               "head": git("rev-parse", "HEAD", check=False).strip()}
     path = f"{spec}/handchecks/{cid}/{key}-{record['at'].replace(':', '')}.json"
     commit = write_record(path, json.dumps(record, indent=2) + "\n", f"Hand check {spec}#{cid}: {a.result}, by {by}")

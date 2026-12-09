@@ -82,6 +82,9 @@ new content. A new page, a renamed page or a new kind of resource needs one.
 - Evidence is Python `unittest`, standard library only. Results are PASS, FAIL, NOT RUN (a declared need the
   runner lacks, with the reason; blocks the release until it passes elsewhere or a named person checks it by hand)
   and BACKLOG (no evidence yet; Tier 3 only).
+- A hand check belongs to one clause. It lapses when the clause's text changes, when a file tagged
+  `clear-implements` with the clause changes, or when a file with no tag in the spec's units changes, the
+  published pages among them. A change to another clause, or to the contract alone, leaves it standing (PROC-6).
 - Every test has a time limit: `time_limit` (seconds) in the spec's front matter. A test past its limit is a FAIL.
 - Property tests take their seed from `CLEAR_SEED` and print it on failure. A failure on a new seed is triaged by
   the auditor first: a wrong generator or oracle is fixed in the evidence, a code fault becomes a regression test
