@@ -1,0 +1,104 @@
+{
+  "spec": "site",
+  "tier": 3,
+  "clear": "0.3",
+  "command": "0.3.0",
+  "written_at": "2026-12-09T11:26:27Z",
+  "written_by": "clear/bin/clear report (local, unsigned)",
+  "head": "a12e88f7d400fad5a5f186032e1c87b33ba73ed8",
+  "fingerprints": {
+    "spec": "f2916381f095",
+    "contract": "6f9c20c4ceda",
+    "evidence": "7f81ae2efc50",
+    "units": "d42412848e10",
+    "environment": "89cdace6206a"
+  },
+  "seed": 4173968905909,
+  "provides": [
+    "network"
+  ],
+  "clauses": [
+    {
+      "id": "1.1",
+      "result": "PASS",
+      "tests": 6,
+      "lines": 4,
+      "notes": ""
+    },
+    {
+      "id": "1.2",
+      "result": "PASS",
+      "tests": 4,
+      "lines": 2,
+      "notes": ""
+    },
+    {
+      "id": "1.3",
+      "result": "PASS",
+      "tests": 8,
+      "lines": 4,
+      "notes": ""
+    },
+    {
+      "id": "2.1",
+      "result": "PASS",
+      "tests": 7,
+      "lines": 4,
+      "notes": ""
+    },
+    {
+      "id": "2.2",
+      "result": "PASS",
+      "tests": 2,
+      "lines": 2,
+      "notes": ""
+    },
+    {
+      "id": "2.3",
+      "result": "PASS",
+      "tests": 3,
+      "lines": 2,
+      "notes": ""
+    },
+    {
+      "id": "3.1",
+      "result": "PASS",
+      "tests": 14,
+      "lines": 6,
+      "notes": ""
+    },
+    {
+      "id": "4.1",
+      "result": "PASS",
+      "tests": 13,
+      "lines": 4,
+      "notes": ""
+    },
+    {
+      "id": "4.2",
+      "result": "PASS",
+      "tests": 12,
+      "lines": 5,
+      "notes": ""
+    },
+    {
+      "id": "4.3",
+      "result": "PASS",
+      "tests": 7,
+      "lines": 4,
+      "notes": ""
+    },
+    {
+      "id": "4.4",
+      "result": "PASS",
+      "tests": 13,
+      "lines": 4,
+      "notes": ""
+    }
+  ],
+  "findings": [
+    "SITE-1.md"
+  ],
+  "verdict": "PASS",
+  "release": "ready"
+}
