@@ -5,7 +5,7 @@ import unittest
 
 from fixtures import env, gen
 from fixtures.pagecheck import (OVERVIEW, PAGES, REFERENCE, Doc, complete_problems, description_version,
-                                load_page)
+                                load_page, version_problems)
 
 
 def _listing():
@@ -119,6 +119,10 @@ class CompletePages(unittest.TestCase):
                              % (seed, i, defective, flagged, page))
 
 
+def _described(text):
+    return Doc('<meta name="description" content="%s">' % text)
+
+
 class SameVersion(unittest.TestCase):
     # clear-clause: site#1.3
     def test_pages_name_the_same_version(self):
@@ -126,6 +130,8 @@ class SameVersion(unittest.TestCase):
         v = dict((n, description_version(load_page(n, "1.3")[0])) for n in PAGES)
         self.assertIsNotNone(v[OVERVIEW], "clause 1.3: expected index.html to name a CLEAR version, got %r" % (v,))
         self.assertEqual(v[OVERVIEW], v[REFERENCE], "clause 1.3: expected the same version in both pages, got %r" % (v,))
+        probs = version_problems(dict((n, load_page(n, "1.3")[0]) for n in PAGES))
+        self.assertEqual(probs, [], "clause 1.3: expected no problem, got %r" % probs)
 
     # clear-clause: site#1.3
     def test_no_page_without_a_version(self):
@@ -134,20 +140,70 @@ class SameVersion(unittest.TestCase):
         self.assertEqual(missing, [], "clause 1.3: expected every page to name a CLEAR version, got none in %r" % missing)
 
     # clear-clause: site#1.3
-    def test_example_both_name_0_3(self):
-        """site#1.3: both descriptions name CLEAR 0.3"""
-        v = dict((n, description_version(load_page(n, "1.3")[0])) for n in PAGES)
-        self.assertEqual(v, {OVERVIEW: (0, 3), REFERENCE: (0, 3)}, "clause 1.3: expected both pages to name 0.3, got %r" % (v,))
+    def test_example_matching_descriptions_agree(self):
+        """site#1.3: descriptions that both name CLEAR 0.4 agree"""
+        docs = {OVERVIEW: _described("A short overview of CLEAR 0.4, the agent-era successor…"),
+                REFERENCE: _described("CLEAR 0.4: experimental code principles…")}
+        v = dict((n, description_version(docs[n])) for n in PAGES)
+        self.assertEqual(v, {OVERVIEW: (0, 4), REFERENCE: (0, 4)}, "clause 1.3: expected both descriptions to name 0.4, got %r" % (v,))
+        probs = version_problems(docs)
+        self.assertEqual(probs, [], "clause 1.3: expected the pages to agree with no problem, got %r" % probs)
+
+    # clear-clause: site#1.3
+    def test_example_mismatched_descriptions_fail(self):
+        """site#1.3: one description naming CLEAR 0.4 and the other CLEAR 0.3 is a failure, whichever names which"""
+        newer = "A short overview of CLEAR 0.4, the agent-era successor…"
+        older = "CLEAR 0.3: experimental code principles…"
+        for first, second in ((newer, older), (older, newer)):
+            docs = {OVERVIEW: _described(first), REFERENCE: _described(second)}
+            v = sorted(description_version(docs[n]) for n in PAGES)
+            self.assertEqual(v, [(0, 3), (0, 4)], "clause 1.3: expected the descriptions to name 0.3 and 0.4, got %r" % (v,))
+            probs = version_problems(docs)
+            self.assertNotEqual(probs, [], "clause 1.3: expected a failure for %r and %r, got no problem" % (first, second))
+
+    # clear-clause: site#1.3
+    def test_checker_fails_a_description_without_a_version(self):
+        """site#1.3: the checker fails a page whose description names no CLEAR version, even when neither page names one"""
+        named = _described("CLEAR 0.4: experimental code principles")
+        unnamed = _described("no version here, CLEAR is a name")
+        absent = Doc('<meta name="keywords" content="CLEAR 0.4">')
+        cases = [{OVERVIEW: named, REFERENCE: unnamed}, {OVERVIEW: unnamed, REFERENCE: named},
+                 {OVERVIEW: unnamed, REFERENCE: unnamed}, {OVERVIEW: absent, REFERENCE: named},
+                 {OVERVIEW: absent, REFERENCE: absent}]
+        passed = [i for i, docs in enumerate(cases) if version_problems(docs) == []]
+        self.assertEqual(passed, [], "clause 1.3: expected every case flagged, got passes for cases %r" % passed)
 
     # clear-clause: site#1.3
     def test_checker_reads_the_first_version_of_the_description(self):
         """site#1.3: the checker takes the first CLEAR version in the description, as in the Example"""
-        a = Doc('<meta name="description" content="A short overview of CLEAR 0.3, the agent-era successor of CLEAR 0.2">')
-        b = Doc('<meta name="description" content="CLEAR 0.3: experimental code principles">')
+        a = Doc('<meta name="description" content="A short overview of CLEAR 0.4, the agent-era successor of CLEAR 0.3">')
+        b = Doc('<meta name="description" content="CLEAR 0.4: experimental code principles">')
         c = Doc('<meta name="description" content="no version here, CLEAR is a name">')
-        d = Doc('<meta name="keywords" content="CLEAR 0.3">')
+        d = Doc('<meta name="keywords" content="CLEAR 0.4">')
         got = [description_version(x) for x in (a, b, c, d)]
-        self.assertEqual(got, [(0, 3), (0, 3), None, None], "clause 1.3: expected [(0, 3), (0, 3), None, None], got %r" % got)
+        self.assertEqual(got, [(0, 4), (0, 4), None, None], "clause 1.3: expected [(0, 4), (0, 4), None, None], got %r" % got)
+
+    # clear-clause: site#1.3
+    def test_checker_property_over_generated_pairs(self):
+        """site#1.3: over 150 generated pairs of descriptions the checker passes exactly the pairs naming one version"""
+        seed = env.seed()
+        rng = random.Random(seed)
+
+        def one():
+            if rng.random() < 0.15:
+                return None, gen.words(rng, 4) + " CLEAR is a name"
+            ver = (rng.randrange(0, 3), rng.randrange(0, 6))
+            later = " CLEAR %d.%d" % (rng.randrange(0, 3), rng.randrange(0, 6)) if rng.random() < 0.4 else ""
+            return ver, "%s CLEAR %d.%d %s%s" % ((gen.words(rng, rng.randrange(0, 3)),) + ver + (gen.words(rng, 2), later))
+
+        for i in range(150):
+            (v1, t1), (v2, t2) = one(), one()
+            if rng.random() < 0.4:
+                v2, t2 = v1, t1 if rng.random() < 0.5 else t1 + " " + gen.words(rng, 1)
+            expected = v1 is not None and v1 == v2
+            got = version_problems({OVERVIEW: _described(t1), REFERENCE: _described(t2)}) == []
+            self.assertEqual(got, expected, "clause 1.3: seed %d case %d: expected agree=%r, got %r for %r and %r"
+                             % (seed, i, expected, got, t1, t2))
 
     # clear-clause: site#1.3
     def test_checker_property_over_generated_descriptions(self):

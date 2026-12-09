@@ -140,6 +140,17 @@ def description_version(doc):
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
+def version_problems(docs):
+    """Problems with clause 1.3 over the pages in `docs` (name -> Doc): a page naming no version, or a mismatch."""
+    v = dict((name, description_version(docs[name])) for name in docs)
+    probs = ["%s: description names no CLEAR version" % name for name in sorted(v) if v[name] is None]
+    named = sorted(set(x for x in v.values() if x is not None))
+    if len(named) > 1:
+        probs.append("pages name different versions: %s" % ", ".join(
+            "%s names %d.%d" % ((name,) + v[name]) for name in sorted(v) if v[name] is not None))
+    return probs
+
+
 # ---- 2.x
 
 def link_problems(docs):
