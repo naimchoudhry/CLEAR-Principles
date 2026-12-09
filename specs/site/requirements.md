@@ -43,8 +43,11 @@ Subjects: THE Site (the files in the published folder), THE Sync (the sync comma
 - [1.3] THE Site's pages SHALL name the same CLEAR version: the first `CLEAR <major>.<minor>` in each page's
   `meta` named `description` is the same.
   - Must not: publish a page whose description names no CLEAR version.
-  - Example: descriptions "A short overview of CLEAR 0.3, the agent-era successor…" and "CLEAR 0.3: experimental
-    code principles…" → both name 0.3.
+  - Example: descriptions "A short overview of CLEAR 0.4, the agent-era successor…" and "CLEAR 0.4: experimental
+    code principles…" → both name 0.4, so the pages agree.
+  - Example: one description names CLEAR 0.4 and the other CLEAR 0.3 → a failure, whichever page names which.
+  - Decided: 2026-12-09 (SITE-4). The Examples show the rule. They don't say which version is published, so a
+    new CLEAR version needs no delta.
 
 ### Requirement 2: Links
 
