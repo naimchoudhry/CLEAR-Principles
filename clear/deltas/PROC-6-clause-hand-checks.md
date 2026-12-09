@@ -1,7 +1,7 @@
 ---
 kind: process
 ticket: PROC-6
-approved_by: process owner (pending)
+approved_by: Naim Choudhry, 9 December 2026
 ---
 Why: a hand check here was keyed to the whole spec, its contract and its unit, so any change to any of the three
 lapsed every hand check the spec had. CLEAR 0.4 keys a hand check to its clause ("Checks signed by hand"), and the

@@ -1,7 +1,7 @@
 ---
 kind: process
 ticket: PROC-1
-approved_by: process owner (pending)
+approved_by: Naim Choudhry, 9 December 2026
 ---
 Why: CLEAR-Principles is a new repository that publishes the CLEAR overview and reference, and the owner asked for
 it to follow CLEAR 1.3 from its first file.

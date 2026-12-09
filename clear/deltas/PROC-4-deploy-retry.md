@@ -1,7 +1,7 @@
 ---
 kind: process
 ticket: PROC-4
-approved_by: process owner (pending)
+approved_by: Naim Choudhry, 9 December 2026
 ---
 Why: the workflow's deployment step, `actions/deploy-pages`, has failed three times with "No artifacts named
 "github-pages" were found for this workflow run", straight after the step before it had uploaded that artifact:

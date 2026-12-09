@@ -1,7 +1,7 @@
 ---
 kind: process
 ticket: PROC-3
-approved_by: process owner (pending)
+approved_by: Naim Choudhry, 9 December 2026
 ---
 Why: on 7 December 2026 the CLEAR reference, which this repository publishes, gained a rule from Markdown Studio's
 PROC-5 and PROC-7: evidence that several specs share runs once, and `clear report` takes any number of specs
