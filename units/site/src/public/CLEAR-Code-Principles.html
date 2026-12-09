@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="CLEAR 0.3: experimental code principles for living, agent-maintained codebases, with version control, any AI coding agent and regulated work in mind.">
+<meta name="description" content="CLEAR 0.4: experimental code principles for living, agent-maintained codebases, with version control, any AI coding agent and regulated work in mind.">
 <title>CLEAR Code Principles</title>
 <style>
 /* Layout: one 1120px reading column. Contents list, zones diagram, five principle cards, the SOLID mapping, the change
@@ -220,7 +220,7 @@ h2[id], h3[id], dt[id] { scroll-margin-top: 64px; }
 <main class="wrap">
 
 <header>
-  <p class="eyebrow">Code principles for living, agent-maintained codebases · Any AI coding agent · Version 0.3 · Experimental draft · <a href="index.html">New to CLEAR? Start with the overview</a></p>
+  <p class="eyebrow">Code principles for living, agent-maintained codebases · Any AI coding agent · Version 0.4 · Experimental draft · <a href="index.html">New to CLEAR? Start with the overview</a></p>
   <h1 class="wordmark" aria-label="CLEAR"><span aria-hidden="true">C</span><span aria-hidden="true">L</span><span aria-hidden="true">E</span><span aria-hidden="true">A</span><span aria-hidden="true">R</span></h1>
   <p class="lede">AI coding agents write and change the code. People decide what it must do and accept the risk. A codebase that keeps changing with the business needs every change to be cheap, scoped and provable, so each one enters as a change to numbered clauses before it touches code, and is checked by an auditor that writes its evidence from those clauses alone. Version control is the system of record: every clause, delta, approval and report is a file in the repository, every rule is a check that CI runs, and nothing relies on an agent's word about its own work. No reason for a behaviour lives only in a chat session, because a session disappears, and code without its reasons is like a compiled program whose source was thrown away. The cost of a change scales with the size of the business change, not the size of the codebase. Code stays readable by default and is optimised only where a measured budget demands it. The principles apply in any language, with any AI coding agent and under regulation, and the examples are in language-neutral pseudocode.</p>
   <ul class="legend">
@@ -404,7 +404,7 @@ h2[id], h3[id], dt[id] { scroll-margin-top: 64px; }
       <div class="snips two">
         <div class="snip"><span class="fname">specs/payment-cut-off/requirements.md</span>
 <pre tabindex="0">---
-clear: 0.3
+clear: 0.4
 spec: payment-cut-off
 tier: 1
 owners:
@@ -1203,7 +1203,7 @@ UTC, not Europe/London          <span class="k">NOT CAUGHT</span>
         <tbody>
           <tr><td>PASS</td><td>Ran and passed</td><td>Nothing</td></tr>
           <tr><td>FAIL</td><td>Ran and failed, or couldn't run because of the code or the evidence: a crash, a time-out, a failed instrument check</td><td>The merge</td></tr>
-          <tr><td>NOT RUN</td><td>Needs something this runner doesn't have, and says what</td><td>The release, until the test passes on a runner that has it, or a named person signs a check by hand that cites the clause. At Tier 0 and 1, the merge</td></tr>
+          <tr><td>NOT RUN</td><td>Needs something this runner doesn't have, and says what</td><td>The release, until the test passes on a runner that has it, or a named person signs a <a href="#handcheck-h">check by hand</a> that cites the clause. At Tier 0 and 1, the merge</td></tr>
           <tr><td>BACKLOG</td><td>No evidence written yet, while adopting a Tier 2 or 3 spec</td><td>Nothing. Tier 0 and 1 have no BACKLOG</td></tr>
         </tbody>
       </table>
@@ -1219,6 +1219,18 @@ UTC, not Europe/London          <span class="k">NOT CAUGHT</span>
 3.1   NOT RUN   1 test   needs focused-window</pre>
     </div>
   <p class="caption">CI's runners list what they provide, so a need is checked, not trusted. A whole suite that comes back NOT RUN usually means the runner is wrong, not the tests.</p>
+
+  <h3 class="sub" id="handcheck-h">Checks signed by hand <span class="mark mark-new">New</span></h3>
+  <p class="intro">A check by hand stands in for a test the runner couldn't run. A person does each one, so it is the most expensive evidence there is. It should lapse only when what the person looked at could have changed.</p>
+  <ul class="steps rules">
+    <li><div><b>A hand check is a record</b><p>It names the clause, the person, the date, the build they looked at and the result. It goes to the records branch like an approval, one clause to a record.</p></div></li>
+    <li><div><b>It is keyed to its clause, not its spec</b><p>The record holds a fingerprint of the clause's text and of the files tagged with that clause. It lapses when either changes. A new clause elsewhere in the spec, or a change to files that only other clauses are tagged in, leaves it standing.</p></div></li>
+    <li><div><b>An untagged change lapses the unit's checks</b><p>A changed file with no clause tag could serve any clause, so every hand check in its unit lapses. A changed contract does the same in each unit that depends on it. That is the cost of an untagged file, and a reason to keep shared files few and small.</p></div></li>
+    <li><div><b>Carried checks have a limit</b><p>A check that hasn't lapsed is carried into the next release and shown as carried, with the build it was made on. At Tier 2 and 3, do every carried check again after five releases, so a wrong tag can't hide a change for long. At Tier 0 and 1 nothing is carried: each release's checks are done on that release's build.</p></div></li>
+    <li><div><b>Sign what you looked at</b><p>One clause at a time, on the build that will ship. Dozens of checks recorded in one minute were confirmed, not done. When that happens, the rules are asking for more checks than a person can make.</p></div></li>
+    <li><div><b>Each one is a debt</b><p>A clause checked by hand costs a person's time at every change that reaches it. Count them for each spec, keep each test's <code>clear-needs</code> line accurate, and move a clause to evidence that runs as soon as a runner can provide what it needs. A clause that only an eye can judge, such as how a layout looks, says so in its test.</p></div></li>
+  </ul>
+  <p class="caption">Five releases is a starting value. In one app, before this rule, a hand check lapsed with its whole spec. A change that added five clauses lapsed 110 checks across six specs, and the 81 checks of the largest spec were signed three times in one morning.</p>
 </section>
 <section class="section" aria-labelledby="opt-h">
   <h2 id="opt-h">Demand-driven optimisation</h2>
@@ -1307,7 +1319,7 @@ UTC, not Europe/London          <span class="k">NOT CAUGHT</span>
       <li><div><b>Write the report <span class="who who-ci">CI</span></b><p>CI combines the results with the auditor's findings, adds fingerprints, streaks and a verdict, and signs it. Any FAIL, unresolved FLAG or OPEN item blocks the merge, and any NOT RUN blocks the release. Ambiguity always goes to a person.</p></div></li>
     </ol>
     <div class="report-wrap">
-<pre tabindex="0" class="report" aria-label="Sample audit report"><span class="h">AUDIT  payment-cut-off   2026-11-27   Tier 1   CLEAR 0.3</span>
+<pre tabindex="0" class="report" aria-label="Sample audit report"><span class="h">AUDIT  payment-cut-off   2026-11-27   Tier 1   CLEAR 0.4</span>
 Written and signed by clear-ci, run 8841
 Spec 4f2c1e9  Contract 77b0e1a  Evidence c3d91f0
 Units 9a31c07d55e2  Environment 1e5a9b2
@@ -1530,6 +1542,7 @@ git ls-files -s -- payments \
         <li><div><b>Gate 1: approve the delta</b><p>Check that each clause says what the business means, the Examples are right (from Tier 2 up, the product owner signs these off), the Must-not lines are complete, each delta is the right kind and the tier is right. A Clarify that changes behaviour is the easiest error to miss.</p></div></li>
         <li><div><b>Gate 2: check the evidence</b><p>For each delta clause, check that its tests would fail if the clause were broken. Look for assertions weaker than the clause, missing Examples and generators that can't reach the edge case. Where the oracle can stand in for the unit, CI pre-screens first: the tests must pass against the oracle and fail against broken copies of it, so people start from the tests that let a broken copy through, and from any delta whose new tests all passed on main.</p></div></li>
         <li><div><b>Separate the people too</b><p>For Tier 0 and 1, the person who drove the builder for a change can't drive its auditor, approve its evidence or be its Gate 3 reviewer. <code>clear/approvals</code> checks approvals against the commit signatures.</p></div></li>
+        <li><div><b>One sitting for a small change</b><p>At Tier 2 and 3 the delta needn't be approved before the build. So a small change can be approved once, at the end: Gate 1 and Gate 2 together, with the delta, the evidence and the report side by side. Small means five clauses or fewer, no contract change, and a blast radius that matches the delta's expected set. If a clause turns out to be wrong, the build is thrown away, which costs little. Tier 0 and 1, and anything larger, take the gates in order.</p></div></li>
         <li><div><b>Release gate</b><p>A release with Tier 0 or 1 changes needs a named approver's signature. One with only Tier 2 and 3 changes is released by policy: CI signs the record when every report is PASS and current. Nothing ships with a blocked or stale report, or with a NOT RUN result that nobody has checked by hand.</p></div></li>
       </ul>
     </div>
@@ -1572,7 +1585,7 @@ git ls-files -s -- payments \
     </table>
   </div>
   <ul class="steps rules">
-    <li><div><b>Say which capacity</b><p>A person holding two roles approves once in each capacity. <code>clear/approvals</code> counts capacities, and checks the limits above against the commit signatures.</p></div></li>
+    <li><div><b>Say which capacity</b><p>A person holding two roles approves in each capacity. At Tier 2 and 3 one approval may name several capacities, and the record still lists each one. <code>clear/approvals</code> counts capacities, and checks the limits above against the commit signatures.</p></div></li>
     <li><div><b>One person means one reader</b><p>A one-person team keeps the independent auditor and every CI check, but nobody else reads the clauses, so a wrong clause is more likely to get through. Tier 1 and above always need a second person.</p></div></li>
     <li><div><b>Watch the queue</b><p>If approvals wait longer than builds, the gates are the bottleneck. Approvals given in seconds mean nobody is reading. Review time per change is one of the measures below.</p></div></li>
   </ul>
@@ -1598,6 +1611,7 @@ git ls-files -s -- payments \
         <tr><td>How often <code>clear status</code> says stale</td><td>Whether agents can start from the spec instead of the code</td><td>Often stale. Changes are landing outside the loop, or reports aren't being rewritten</td></tr>
         <tr><td>Review minutes per change, at each gate</td><td>Whether people can keep up with the agents</td><td>Approvals queue for longer than builds take, or are given in seconds</td></tr>
         <tr><td>Evidence run time per change, and its slowest tests</td><td>Whether checking stays quick enough to run before every push</td><td>It grows faster than the change does. Shared evidence is running once for each spec, or a few slow tests take most of the run</td></tr>
+        <tr><td>Clauses checked by hand in each spec, and hand checks signed per change</td><td>What a change costs the people, not the agents</td><td>The count climbs, a small change lapses checks on clauses it didn't touch, or many are signed in the same minute</td></tr>
         <tr><td>Escaped defects by cause, per tier</td><td>Which gate is weak, from the table above</td><td>The same cause keeps coming back</td></tr>
         <tr><td>Dismissed flags as a share of all flags</td><td>How noisy the backward check is</td><td>A high share teaches reviewers to ignore flags. Requalify the auditor model or tighten its role file</td></tr>
         <tr><td>Planted faults caught, per tier</td><td>Whether the evidence would catch a real fault</td><td>A falling score, or missed faults that cluster in one unit</td></tr>
@@ -1845,6 +1859,42 @@ git interpret-trailers --in-place --if-exists replace \
   </div>
   <p class="caption">The command can be a small script in <code>clear/bin/</code> or a pinned package. In regulated work it is the one tool that needs validating, so keep it small and tested.</p>
 
+  <h3 class="sub" id="command-h">What the command must guarantee <span class="mark mark-new">New</span></h3>
+  <p class="intro">CLEAR fixes what the command does, not how it is written. Any script or package that keeps these guarantees is a <code>clear</code> command, in any language. Two repositories whose commands keep them give the same verdict on the same files.</p>
+  <div class="table-wrap wrap-first">
+    <table>
+      <thead><tr><th scope="col">Guarantee</th><th scope="col">What it means</th></tr></thead>
+      <tbody>
+        <tr><td>It is deterministic</td><td>It calls no model and needs no network. The same files, seed and environment give the same verdict, on any machine</td></tr>
+        <tr><td>It reads the files as they are</td><td>Every run works the fingerprints out again from the files in front of it. It never trusts a stored answer, a cache or an agent's word</td></tr>
+        <tr><td>One command for everyone</td><td>Agents, people and CI run the same subcommands and get the same lines. Nothing has a quicker path that skips a check</td></tr>
+        <tr><td>A failure is plain</td><td>A failed check gives a non-zero exit status and names the clause, file or commit at fault. In report-only mode it prints the same lines and blocks nothing</td></tr>
+        <tr><td>It refuses before it runs</td><td>A name that isn't a spec, or an argument it doesn't know, stops the command before anything is built or written</td></tr>
+        <tr><td>It writes almost nothing</td><td>Only <code>clear report</code> and CI's approval step add to the records branch, and they only ever add. <code>clear ids --renumber</code> and <code>clear worktree</code> are the only subcommands that change files, and every other one only reads</td></tr>
+        <tr><td>Records have a fixed shape</td><td>A report holds the spec, the tier, the CLEAR and command versions, the five fingerprints, the seed, what the runner provides, one result for each live clause, the findings, the verdict and the run. It is filed under its fingerprints and its run, so no run writes over another. An approval record holds who, in what capacity, when, and the fingerprint of what they approved</td></tr>
+        <tr><td>Each spec is judged on its own evidence</td><td>Evidence that several specs share runs once, and each spec's verdict comes from its own units' results only. See <a href="#trust-h">Trust and staleness</a></td></tr>
+        <tr><td>It has few parts</td><td>Git, one language's standard library and the project's own test runner. Its version is pinned in <code>clear/VERSION</code>, so every report says which command wrote it</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="steps rules">
+    <li><div><b>The command is tested like code that matters</b><p>Each check is shown to pass a good change and to reject a bad one. <code>clear selftest</code> does that against the real repository, with its real permissions.</p></div></li>
+    <li><div><b>Change it by comparison</b><p>Before a changed command replaces the old one, run both on the same inputs, passing and failing, and compare what they print and write. Use a copy of the repository, so the trial writes no real record.</p></div></li>
+    <li><div><b>A new version when a verdict could change</b><p>A change that could alter any verdict takes a new command version in <code>clear/VERSION</code>. That changes the environment fingerprint, so every report goes stale and the evidence runs again under the new command. A change that can't alter a verdict, such as running shared evidence once, keeps the version, and the reports stand.</p></div></li>
+    <li><div><b>Every change to it is a process delta</b><p>The command lives in <code>clear/</code>, so the process owner approves each change, and the delta says what was compared and what was left alone.</p></div></li>
+  </ul>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Build</th><th scope="col">Subcommands</th><th scope="col">Why then</th></tr></thead>
+      <tbody>
+        <tr><td>First</td><td><code>status</code>, <code>fingerprint</code>, <code>ids</code>, <code>evidence</code>, <code>report</code>, <code>check-pr</code></td><td>Without these, nothing says whether a spec is current or a change is safe to merge</td></tr>
+        <tr><td>Next</td><td><code>radius</code>, <code>worktree auditor</code>, <code>ledger</code>, <code>selftest</code></td><td>They scope a change, isolate the auditor and prove the checks hold</td></tr>
+        <tr><td>When the tier or a regulator asks</td><td><code>examples</code>, <code>matrix</code>, <code>qualify</code></td><td>Example checking before Gate 1, release traceability and auditor qualification</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">A suggested order, not a rule. A bug in the command weakens every check, which is why it stays small. See <a href="#limits-h">Limits</a>.</p>
+
   <h3 class="sub">Setting up a repository</h3>
   <div class="audit">
     <ul class="steps rules">
@@ -2020,6 +2070,7 @@ clear-records branch                <span class="k">RECORD</span>    CI only, ap
   <div class="audit">
       <ul class="steps rules">
         <li><div><b>Specs describe behaviour, units hold code</b><p>One spec can span several units, and one unit can implement several specs. The <code>units:</code> list in the front matter and the tags in the code connect them.</p></div></li>
+        <li><div><b>Split a spec before it grows large</b><p>Reports, approvals and staleness are all counted for a whole spec, so every change to a large spec is a large change. Start splitting at about 40 clauses, along a line a user would recognise, such as one window or one flow. Move deltas carry the clauses across, and each old ID stays as a tombstone that points to the new one.</p></div></li>
         <li><div><b>Evidence lives with the unit it exercises</b><p>In a folder named after the spec, so <code>clear</code> can find a spec's evidence in every unit by name.</p></div></li>
         <li><div><b>The provider owns the contract</b><p>Each consumer tests the parts it relies on in <code>tests/audit/contracts/{provider}/</code>. Within a repository, CI runs those tests on every change to the provider, even one that leaves the contract alone, so a provider's change shows up in every consumer's evidence. Across repositories they run when the consumer takes the new version.</p></div></li>
         <li><div><b>User docs are Derived</b><p>The README, in-app help, release notes and screenshots describe what the clauses already say, so the builder writes them and they never count as evidence. A delta marked <code>visible: true</code> needs a docs change in the same PR, which <code>clear/docs</code> checks.</p></div></li>
@@ -2213,18 +2264,18 @@ clear-records branch                <span class="k">RECORD</span>    CI only, ap
   <p>The backward check is a model reading code, so it can miss things, and text planted in a diff can try to steer it. Structural coverage finds only the code the evidence never runs, so strength checks and human code review for Tier 0 and 1 are the other checks on the checker.</p>
   <p>The claim that the cost of a change follows its size, not the size of the codebase, hasn't been measured. CLEAR adds a drafter, an auditor and a backward check to every change, so a small change costs more than building alone. <a href="#trial-h">One trial</a> priced a full rebuild, but not yet the changes that follow it. <a href="#measure-h">Measuring whether CLEAR is working</a> lists what to record.</p>
   <p>Three kinds of change cost in proportion to the code they reach, not to the change. A new auditor model re-audits Tier 0 and 1 in full. A toolchain or shared-helper change re-runs the evidence of every spec it touches. A change to a policy spec runs in every unit the policy lists. All three are rare, and only the first spends model tokens.</p>
-  <p>The time the evidence takes follows the specs a change makes stale, not the lines it changes. <a href="#trial-h">In the trial app</a>, a fix to two clauses meant re-running the evidence of nine specs. Small units with few consumers keep that number down, but no rule caps it, so record the run time and watch it.</p>
+  <p>The time the evidence takes follows the specs a change makes stale, not the lines it changes. <a href="#trial-h">In the trial app</a>, a fix to two clauses meant re-running the evidence of nine specs. Small units with few consumers keep that number down, but no rule caps it, so record the run time and watch it. Splitting a spec at about 40 clauses limits what one stale spec costs, not how many go stale.</p>
   <p>The gates depend on people having time to read. Approvers who can't keep up turn every gate into a rubber stamp, and no check detects that.</p>
   <p>Tags can go stale. Fingerprinting whole unit folders, the backward check and coverage between them catch untagged and mis-tagged files.</p>
   <p>Role identities are only as strong as the keys behind them. Keep signing keys per role and per machine, and revoke them like any other credential.</p>
   <p>Concurrency, end-to-end performance and multi-step flows don't fit per-unit clauses. They need system-level clauses and scenario tests, which are slower and more brittle.</p>
   <p>In Tier 2 and 3 the builder and auditor often share a machine, a model family or a person, so isolation there is a convention. Tier 0 and 1 run the auditor in CI from an export, and keep human code review until strength data shows the audit is strong enough to relax it. Tier 0 keeps it wherever its standard requires.</p>
   <p>The qualification set measures the auditor against defects someone thought to plant. A new kind of mistake can still get through.</p>
-  <p>A NOT RUN result signed off by hand is a person looking at a screen. It is weaker than evidence that runs, so keep a runner that can run those tests and use it before each release.</p>
+  <p>A NOT RUN result signed off by hand is a person looking at a screen. It is weaker than evidence that runs, so keep a runner that can run those tests and use it before each release. A <a href="#handcheck-h">hand check</a> is carried while its clause's tagged files stay the same, which is only as good as the tags, so the limit on carried checks is the backstop.</p>
   <p>Records keyed by fingerprint are only as good as the fingerprints. Anything that changes behaviour from outside a unit, such as a root build script or runtime configuration, has to be brought inside a unit or into the environment fingerprint.</p>
   <p>The <code>clear</code> command, CI and the platform's branch protection become your control environment. Everything CLEAR proves about a change rests on them, so a bug in the command or a loose branch rule weakens every check. The command needs its own tests and, in regulated work, validation, and <code>clear selftest</code> checks the rest.</p>
   <p>Most real speed comes from algorithms, memory layout and avoiding allocation. Compilers already handle small optimisations, so making ordinary code unreadable gains little. Performance measurements are also noisy, so budgets need a consistent environment.</p>
-  <p>The 200-line regeneration threshold, the streak of 3, the qualification catch rate and the regulatory mapping are starting points that haven't been tested at scale or reviewed by a regulator.</p>
+  <p>The 200-line regeneration threshold, the streak of 3, the 40-clause spec, the five-clause small change, the five releases a hand check is carried, the qualification catch rate and the regulatory mapping are starting points that haven't been tested at scale or reviewed by a regulator.</p>
 </section>
 
 <section class="section" aria-labelledby="glossary-h">
@@ -2263,6 +2314,7 @@ clear-records branch                <span class="k">RECORD</span>    CI only, ap
     <div><dt id="g-forward-check">Forward check</dt><dd>CI confirms every live clause has passing evidence for each of its Must, Must not and Example lines. See <a href="#audit-h">The audit</a>.</dd></div>
     <div><dt id="g-front-matter">Front matter</dt><dd>The YAML at the top of <code>requirements.md</code>: tier, owners, units, evidence folder, run command, setup, time limit, and any controls or hazards the spec serves. See <a href="#c-h">Clause-anchored contracts</a>.</dd></div>
     <div><dt id="g-gates">Gates</dt><dd>The points where people decide. Gate 1 approves the intent, Gate 2 checks the evidence would catch a broken clause, Gate 3 reviews the PR in a fixed order, and the release gate signs the release. See <a href="#gates-h">The human chain</a>.</dd></div>
+    <div><dt id="g-hand-check">Hand check</dt><dd>A named person's signed check of one clause whose test the runner couldn't run. It is keyed to the clause's text and its tagged files, and lapses when either changes. See <a href="#handcheck-h">Checks signed by hand</a>.</dd></div>
     <div><dt id="g-intent-pr">Intent PR</dt><dd>For Tier 0 and 1, the clause and contract changes are approved in a PR of their own before any evidence or code exists. The build PR is stacked on it, and both merge together. See <a href="#vcs-h">Version control</a>.</dd></div>
     <div><dt id="g-ledger">Ledger</dt><dd>A spec's change history, generated from its delta files and approval records and numbered in merge order. Agents read it instead of the diff. Process changes have their own ledger in <code>clear/deltas/</code>. See <a href="#l-h">Ledgered change</a>.</dd></div>
     <div><dt id="g-merge-queue">Merge queue</dt><dd>Re-runs every deterministic check on the result of merging, so two PRs that each passed can't land broken together. See <a href="#vcs-h">Version control</a>.</dd></div>
@@ -2301,7 +2353,7 @@ clear-records branch                <span class="k">RECORD</span>    CI only, ap
 </section>
 
 <footer>
-  <p class="caption">CLEAR 0.3 · experimental draft · 2 December 2026. Tool-agnostic edition. Marks show what is new or changed since 0.0. New in 0.3, from the first trial: a NOT RUN result for evidence the runner can't run, time limits on every test, instrument checks for evidence that measures, new-seed failures triaged by the auditor, <code>clear examples</code> before Gate 1, user docs in the Derived zone with a <code>clear/docs</code> check, <code>clear/environment.md</code>, auditing without CI, one clause per tag line, ignore rules and a <code>clear/hygiene</code> check, advice on shared test helpers, a day-one minimum for adoption and a first data point. Also in 0.3: a section that defines oracles, and fixes from a review of the whole flow: approvals at every gate tied to what was approved, owners and tier read from main, checks run from main, a revert as a new delta, consumers' contract tests on every change to a provider, one report per audit run, and a failed test that a re-run can't clear. New in 0.2: Tier 0 and 1 specs approved first and merged with their code, a <code>clear/approvals</code> check, approvals that go stale when the intent changes, defined fingerprints, records on their own branch, delta files named by ticket, diff-scoped backward checks in the merge queue, fresh recorded seeds, auditor sandboxes and qualification, the Move delta, policy specs, stored state in the contract, design as Source where a standard requires it, release by policy for Tier 2 and 3, adoption without specs, migration paths from a SOLID codebase, a learning curve comparison with SOLID, learning by role, a glossary, optional ticket tracker links, diagrams, a product owner at Gate 1 from Tier 2 up, the drafter proposing contract changes, CI renumbering of clashing IDs, recorded flag dismissals, a small-team profile, measures of whether CLEAR is working and a revised SOLID mapping. New in 0.1: clause IDs written out, one file per delta, CI-written and signed reports and approval records, five fingerprints, role identities, the <code>clear</code> command with required checks, merge and revert rules, clause states, Tier 0, a regulated profile and a full project structure. The Kiro edition, <code>CLEAR-Code-Principle-Kiro.html</code>, still describes 0.0. Until 6 December 2026, versions 0.0 to 0.3 were numbered 1.0 to 1.3.</p>
+  <p class="caption">CLEAR 0.4 · experimental draft · 9 December 2026. Tool-agnostic edition. Marks show what is new or changed since 0.0. New in 0.4, from a second app built under CLEAR: hand checks keyed to their clause, with a limit on how long one is carried, a size at which to split a spec, one sitting for a small Tier 2 or 3 change, a measure of hand checks, and what the <code>clear</code> command must guarantee. New in 0.3, from the first trial: a NOT RUN result for evidence the runner can't run, time limits on every test, instrument checks for evidence that measures, new-seed failures triaged by the auditor, <code>clear examples</code> before Gate 1, user docs in the Derived zone with a <code>clear/docs</code> check, <code>clear/environment.md</code>, auditing without CI, one clause per tag line, ignore rules and a <code>clear/hygiene</code> check, advice on shared test helpers, a day-one minimum for adoption and a first data point. Also in 0.3: a section that defines oracles, and fixes from a review of the whole flow: approvals at every gate tied to what was approved, owners and tier read from main, checks run from main, a revert as a new delta, consumers' contract tests on every change to a provider, one report per audit run, and a failed test that a re-run can't clear. New in 0.2: Tier 0 and 1 specs approved first and merged with their code, a <code>clear/approvals</code> check, approvals that go stale when the intent changes, defined fingerprints, records on their own branch, delta files named by ticket, diff-scoped backward checks in the merge queue, fresh recorded seeds, auditor sandboxes and qualification, the Move delta, policy specs, stored state in the contract, design as Source where a standard requires it, release by policy for Tier 2 and 3, adoption without specs, migration paths from a SOLID codebase, a learning curve comparison with SOLID, learning by role, a glossary, optional ticket tracker links, diagrams, a product owner at Gate 1 from Tier 2 up, the drafter proposing contract changes, CI renumbering of clashing IDs, recorded flag dismissals, a small-team profile, measures of whether CLEAR is working and a revised SOLID mapping. New in 0.1: clause IDs written out, one file per delta, CI-written and signed reports and approval records, five fingerprints, role identities, the <code>clear</code> command with required checks, merge and revert rules, clause states, Tier 0, a regulated profile and a full project structure. The Kiro edition, <code>CLEAR-Code-Principle-Kiro.html</code>, still describes 0.0. Until 6 December 2026, versions 0.0 to 0.3 were numbered 1.0 to 1.3. 0.4 never had another number.</p>
 </footer>
 
 </main>

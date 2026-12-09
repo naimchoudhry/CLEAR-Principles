@@ -8,7 +8,7 @@ The site has two pages:
 | Page | File | What it is |
 |---|---|---|
 | From SOLID to CLEAR | `index.html` | A short overview: why CLEAR exists, its five principles, what happens to SOLID, and where to start. The front page. |
-| CLEAR Code Principles | `CLEAR-Code-Principles.html` | The full reference for CLEAR 0.3. |
+| CLEAR Code Principles | `CLEAR-Code-Principles.html` | The full reference for CLEAR 0.4. |
 
 Both are single files with no outside resources, so either can be saved or opened from disk and still work.
 
