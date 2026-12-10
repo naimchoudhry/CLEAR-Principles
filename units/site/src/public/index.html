@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="A short overview of CLEAR 0.4, the agent-era successor to SOLID: why it exists, its five principles, what happens to SOLID, and where to start. Links into the full reference.">
+<meta name="description" content="A short overview of CLEAR 0.5, the agent-era successor to SOLID: why it exists, its five principles, what happens to SOLID, and where to start. Links into the full reference.">
 <title>From SOLID to CLEAR</title>
 <style>
 /* Overview of CLEAR-Code-Principles.html. Same tokens as the reference, so the two read as one set.
@@ -216,7 +216,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; }
 <main class="wrap">
 
 <header>
-  <p class="eyebrow">Overview · CLEAR 0.4 · Experimental draft</p>
+  <p class="eyebrow">Overview · CLEAR 0.5 · Experimental draft</p>
   <h1 class="title"><span class="old">SOLID</span><span class="to">to</span><span class="new">CLEAR</span></h1>
   <div class="why">
     <p class="eyebrow">Why CLEAR exists</p>
@@ -231,7 +231,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; }
       <div class="why-item">
         <h2><span class="n" aria-hidden="true">2</span>Correctness nobody checked</h2>
         <p>An agent that writes the code usually writes its tests too, then reports the work as done. The tests share the code's mistakes, so a green build proves little.</p>
-        <p class="fix"><b>CLEAR</b>A separate auditor, ideally a different model, writes the tests from the clauses alone, before the code exists. CI runs them and signs the report. No agent certifies its own work.</p>
+        <p class="fix"><b>CLEAR</b>A separate auditor, ideally a different model, writes the tests from the clauses alone, before the code exists. That is test-driven development with the test and the code in different hands. CI runs the tests and signs the report. No agent certifies its own work.</p>
       </div>
       <div class="why-item">
         <h2><span class="n" aria-hidden="true">3</span>Behaviour nobody asked for</h2>
@@ -625,6 +625,7 @@ Expected radius: payments (contract change: cutOff).</pre>
           <span class="p-tag">In practice</span>
           <ul>
           <li>The auditor writes the tests from the spec and contracts alone, before the code exists. The builder can run them but never edit them.</li>
+          <li>That is test first, as in test-driven development (TDD), and CI checks that the new tests fail before the code is written.</li>
           <li>Use a different model for the auditor, ideally from another vendor.</li>
           <li>A forward check confirms every clause has passing evidence. A backward check maps every behaviour in the diff to a clause, which catches scope creep.</li>
           <li>CI runs the evidence and signs the report. A report written by an agent counts for nothing.</li>
@@ -693,6 +694,7 @@ Delta: PAY-91</pre>
         <tr><td>Interface Segregation</td><td><span class="verdict v-change">Strengthen</span></td><td>A wide contract widens the blast radius of every change.</td></tr>
         <tr><td>Dependency Inversion</td><td><span class="verdict v-keep">Keep</span></td><td>Consumers depend on contracts. The clock and calendar are passed in so tests control them.</td></tr>
         <tr><td>DRY</td><td><span class="verdict v-change">Downgrade</span></td><td>Duplication inside a unit beats an abstraction that couples units.</td></tr>
+        <tr><td>Test-driven development</td><td><span class="verdict v-change">Strengthen</span></td><td>The failing test still comes first. The auditor writes it, and CI checks that it failed.</td></tr>
         <tr><td>Code review</td><td><span class="verdict v-drop">Replaced</span></td><td>People review the delta, the evidence and the audit report. Tier 0 and 1 keep a code review.</td></tr>
       </tbody>
     </table>
@@ -907,13 +909,13 @@ Delta: PAY-91</pre>
   <ul class="map">
     <li><a href="CLEAR-Code-Principles.html#vcs-h"><b>Version control and PRs</b><span>Branches, merges, records and ticket trackers</span></a></li>
     <li><a href="CLEAR-Code-Principles.html#ids-h"><b>Clause IDs</b><span>Delta kinds, clause states and tombstones</span></a></li>
-    <li><a href="CLEAR-Code-Principles.html#tests-h"><b>Tests that prove intent</b><span>Evidence, oracles, coverage, and tests the runner can't run</span></a></li>
+    <li><a href="CLEAR-Code-Principles.html#tests-h"><b>Tests that prove intent</b><span>Evidence, test first as in TDD, oracles, coverage, and tests the runner can't run</span></a></li>
     <li><a href="CLEAR-Code-Principles.html#opt-h"><b>Optimisation</b><span>Performance budgets as clauses</span></a></li>
     <li><a href="CLEAR-Code-Principles.html#audit-h"><b>The audit</b><span>Forward and backward checks, and the report</span></a></li>
     <li><a href="CLEAR-Code-Principles.html#trust-h"><b>Trust and staleness</b><span>Fingerprints and when a spec can be trusted</span></a></li>
     <li><a href="CLEAR-Code-Principles.html#gates-h"><b>The human chain</b><span>Gates, small teams, what to measure and a first trial</span></a></li>
     <li><a href="CLEAR-Code-Principles.html#assure-h"><b>Regulated systems</b><span>Standards mapping and assurance</span></a></li>
-    <li><a href="CLEAR-Code-Principles.html#roles-h"><b>Roles and models</b><span>Drafter, auditor and builder, and approved models</span></a></li>
+    <li><a href="CLEAR-Code-Principles.html#roles-h"><b>Roles and models</b><span>Drafter, auditor, builder and toolsmith, and approved models</span></a></li>
     <li><a href="CLEAR-Code-Principles.html#tools-h"><b>Any AI coding agent</b><span>The <code>clear</code> command and required checks</span></a></li>
     <li><a href="CLEAR-Code-Principles.html#structure-h"><b>Project structure</b><span>Where every file lives</span></a></li>
     <li><a href="CLEAR-Code-Principles.html#limits-h"><b>Limits</b><span>What CLEAR can't catch</span></a></li>
@@ -921,7 +923,7 @@ Delta: PAY-91</pre>
 </section>
 
 <footer>
-  <p class="caption">CLEAR 0.4 · experimental draft · 9 December 2026. An overview of <a href="CLEAR-Code-Principles.html">CLEAR Code Principles</a>, which is the authoritative version.</p>
+  <p class="caption">CLEAR 0.5 · experimental draft · 10 December 2026. An overview of <a href="CLEAR-Code-Principles.html">CLEAR Code Principles</a>, which is the authoritative version.</p>
 </footer>
 
 </main>
