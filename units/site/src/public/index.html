@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="A short overview of CLEAR 0.7, the agent-era successor to SOLID: why it exists, its five principles, what happens to SOLID, and where to start. Links into the full reference.">
+<meta name="description" content="A short overview of CLEAR 0.8, the agent-era successor to SOLID: why it exists, its five principles, what happens to SOLID, and where to start. Links into the full reference.">
 <title>From SOLID to CLEAR</title>
 <style>
 /* Overview of CLEAR-Code-Principles.html. Same tokens as the reference, so the two read as one set.
@@ -216,7 +216,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; }
 <main class="wrap">
 
 <header>
-  <p class="eyebrow">Overview · CLEAR 0.7 · Experimental draft</p>
+  <p class="eyebrow">Overview · CLEAR 0.8 · Experimental draft</p>
   <h1 class="title"><span class="old">SOLID</span><span class="to">to</span><span class="new">CLEAR</span></h1>
   <div class="why">
     <p class="eyebrow">Why CLEAR exists</p>
@@ -251,12 +251,12 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; }
       <div class="why-item">
         <h2><span class="n" aria-hidden="true">6</span>Token debt</h2>
         <p>Vibe coding, and even spec-driven development, make each change more expensive than the last. An agent has to load more of the codebase to change anything, so the tokens each change needs keep growing.</p>
-        <p class="fix"><b>CLEAR</b>Units stay small enough for one agent context, and a spec that CI has certified is trusted without re-reading the code. The aim is a cost that follows the size of the change.</p>
+        <p class="fix"><b>CLEAR</b>Every agent works inside a context it can manage: one unit, its clauses and the contracts around it, with limits counted in tokens. A spec that CI has certified is trusted without re-reading the code. The aim is a cost that follows the size of the change.</p>
       </div>
     </div>
     <a class="more" href="CLEAR-Code-Principles.html#measure-h">How to measure whether it works →</a>
   </div>
-  <p class="lede">SOLID was designed for people writing code by hand. When AI coding agents write and change the code, nobody reads every line, so the question changes from "is this code well structured?" to "who decided what it must do, and who checked that it does?" CLEAR answers that with a record that outlasts any chat session. Every change starts as a change to numbered clauses that people approve. An independent auditor writes tests from those clauses alone. Git and CI record and enforce everything. It is designed so that the cost of a change follows the size of the business change, not the size of the codebase, a claim that has yet to be measured.</p>
+  <p class="lede">SOLID was designed for people writing code by hand. When AI coding agents write and change the code, nobody reads every line, so the question changes from "is this code well structured?" to "who decided what it must do, and who checked that it does?" CLEAR answers that with a record that outlasts any chat session. Every change starts as a change to numbered clauses that people approve. An independent auditor writes tests from those clauses alone. Git and CI record and enforce everything. It is designed so that the cost of a change follows the size of the business change, not the size of the codebase, a claim that is only partly measured: in one app the cost followed the size of the change, but no project has yet grown enough to show that it stays level. The means is context: every agent works from a short, named list of files that fits its context window with room to think, however large the codebase grows.</p>
   <a class="cta" href="CLEAR-Code-Principles.html">Read the full reference <span aria-hidden="true">→</span></a>
 </header>
 
@@ -866,7 +866,7 @@ Delta: PAY-91</pre>
       </tbody>
     </table>
   </div>
-  <p class="intro">What is still to be proved is that this cost stays level as the codebase grows. One trial shows what a rebuild costs, and a second app shows what 71 later changes cost, but neither shows that. In the second app the tests caught 371 of 372 planted faults, and 118 faults were still found after they passed, because no clause had asked. So a fault found late now becomes a clause before it is mended.</p>
+  <p class="intro">What is still to be proved is that this cost stays level as the codebase grows. One trial shows what a rebuild costs, and a second app shows what 71 later changes cost, but neither shows that. In the second app the tests caught 371 of 372 planted faults, and 118 faults were still found after they passed, because no clause had asked. So a fault found late now becomes a clause before it is mended. Reading the three apps' records together then showed that three in four of the checks and approvals a person had recorded repeated one already made. So 0.8 renews a check that nothing touched, gives screens rules of their own, and has every change answer a short list of what has gone wrong before. It also says, untried, where <a href="CLEAR-Code-Principles.html#frontend-h">front-end work</a> goes: a design rule a check can fail is a clause in a policy spec, a value is a token, and judgement stays guidance for people.</p>
   <a class="more" href="CLEAR-Code-Principles.html#measure-h">Measuring whether it works, the two trials and what is still untried →</a>
   <h3 id="iso-h">How CLEAR helps organisations that work to ISO standards</h3>
   <p class="intro">An organisation that is certified, or working towards it, has to show an auditor how software changes are controlled, checked and recorded. CLEAR produces that evidence as a side effect of normal work, so nobody keeps a separate compliance record by hand. The certificate belongs to the organisation: a standard is met by its whole management system, and CLEAR is one documented part of it.</p>
@@ -918,14 +918,16 @@ Delta: PAY-91</pre>
     <li><a href="CLEAR-Code-Principles.html#gates-h"><b>The human chain</b><span>Gates, small teams, what to measure and a first trial</span></a></li>
     <li><a href="CLEAR-Code-Principles.html#assure-h"><b>Regulated systems</b><span>Standards mapping, threats to the process and assurance</span></a></li>
     <li><a href="CLEAR-Code-Principles.html#roles-h"><b>Roles and models</b><span>Drafter, auditor, builder and toolsmith, and approved models</span></a></li>
+    <li><a href="CLEAR-Code-Principles.html#context-h"><b>Sized for an agent's context</b><span>What each role loads, token budgets, and one session for each role and change</span></a></li>
     <li><a href="CLEAR-Code-Principles.html#tools-h"><b>Any AI coding agent</b><span>The <code>clear</code> command and required checks</span></a></li>
     <li><a href="CLEAR-Code-Principles.html#structure-h"><b>Project structure</b><span>Where every file lives</span></a></li>
+    <li><a href="CLEAR-Code-Principles.html#frontend-h"><b>Front ends</b><span>Design guidelines, accessibility, screen states, pictures, flows and wording</span></a></li>
     <li><a href="CLEAR-Code-Principles.html#limits-h"><b>Limits</b><span>What CLEAR can't catch</span></a></li>
   </ul>
 </section>
 
 <footer>
-  <p class="caption">CLEAR 0.7 · experimental draft · 21 December 2026. An overview of <a href="CLEAR-Code-Principles.html">CLEAR Code Principles</a>, which is the authoritative version.</p>
+  <p class="caption">CLEAR 0.8 · experimental draft · 22 December 2026. An overview of <a href="CLEAR-Code-Principles.html">CLEAR Code Principles</a>, which is the authoritative version.</p>
 </footer>
 
 </main>
